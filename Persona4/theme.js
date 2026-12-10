@@ -327,8 +327,11 @@
   const tvChin = document.createElement("div");
   tvChin.id = "p4-tv-chin";
   tvChin.innerHTML =
-    '<div class="p4-knobs"><span class="p4-knob"></span><span class="p4-knob"></span></div>' +
+    '<div class="p4-knobs"><span class="p4-knob"></span><span class="p4-knob"></span><span class="p4-led"></span></div>' +
     '<div class="p4-grille"></div><div class="p4-logo">P4G</div>';
+
+  const tvFx = document.createElement("div");
+  tvFx.id = "p4-tv-fx";
 
   const CHANNELS = [
     [/^\/$|^\/home/, "HOME"],
@@ -355,6 +358,7 @@
     if (!view) return;
     if (tvCh.parentElement !== view) view.appendChild(tvCh);
     if (tvChin.parentElement !== view) view.appendChild(tvChin);
+    if (tvFx.parentElement !== view) view.appendChild(tvFx);
   }
 
   function updateChannel() {
