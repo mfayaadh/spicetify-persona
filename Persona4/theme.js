@@ -233,20 +233,20 @@
   portrait.id = "p4-portrait";
   portrait.title = "Now Playing";
   portrait.innerHTML = '<span class="p4-arc-num"></span><span class="p4-arc-art"></span><span class="p4-arc-name"></span>';
+  // the flip animation's fill would otherwise pin the transform and block the hover lift
+  portrait.addEventListener("animationend", (e) => {
+    if (e.animationName === "p4-card-flip") portrait.classList.remove("p4-enter");
+  });
   portrait.addEventListener("click", () => {
     const btn = document.querySelector(".main-nowPlayingWidget-coverArtButton");
     if (btn) btn.click();
   });
 
-  const nextArrow = document.createElement("button");
-  nextArrow.id = "p4-next";
-  nextArrow.title = "Next";
-  nextArrow.addEventListener("click", () => Spicetify.Player.next());
 
   function mountDialog() {
     const box = document.querySelector(".main-nowPlayingBar-container");
     if (!box) return;
-    for (const el of [nameplate, nextArrow, portrait]) if (el.parentElement !== box) box.appendChild(el);
+    for (const el of [nameplate, portrait]) if (el.parentElement !== box) box.appendChild(el);
   }
 
   function restart(el, cls) {
