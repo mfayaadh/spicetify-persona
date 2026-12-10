@@ -21,6 +21,19 @@
   // Colours come from color.ini [golden]; the style is always P4 Golden.
   document.body.classList.add("p4-scheme-golden", "p4-style-golden");
 
+  // ---------- Wallpaper source ----------
+  // A CLI install copies assets/ next to user.css. A Marketplace install
+  // only injects user.css, so fall back to the copies on GitHub Pages.
+  const REMOTE_ASSETS = "https://mfayaadh.github.io/spicetify-persona/Persona4/assets/";
+  const probe = new Image();
+  probe.onerror = () => {
+    const root = document.documentElement.style;
+    for (const k of ["inaba", "rain", "midnight"]) {
+      root.setProperty(`--p4-img-${k}`, `url("${REMOTE_ASSETS}p4-bg-${k}.jpg")`);
+    }
+  };
+  probe.src = "p4-bg-inaba.jpg";
+
   // ---------- Wallpapers (files in assets/, tuning in user.css) ----------
   const WALLPAPERS = [
     { key: "inaba", label: "Inaba After School" },

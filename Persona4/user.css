@@ -72,9 +72,11 @@ body.p4-bg.p4-wall-midnight .Root__main-view {
   --p4-panel-alpha: 0.8;  /* panel opacity, lower = more wallpaper */
 }
 /* per-wallpaper tuning: the Inaba art is bright, the rain art is already dark */
-body.p4-wall-inaba    { --p4-bg-image: url("p4-bg-inaba.jpg");    --p4-bg-dim: 0.55; }
-body.p4-wall-rain     { --p4-bg-image: url("p4-bg-rain.jpg");     --p4-bg-dim: 0.15; --p4-panel-alpha: 0.76; }
-body.p4-wall-midnight { --p4-bg-image: url("p4-bg-midnight.jpg"); --p4-bg-dim: 0.4; }
+/* --p4-img-* are set by theme.js to GitHub Pages URLs when the theme runs
+   from Marketplace (no local assets); otherwise the local files are used. */
+body.p4-wall-inaba    { --p4-bg-image: var(--p4-img-inaba, url("p4-bg-inaba.jpg"));       --p4-bg-dim: 0.55; }
+body.p4-wall-rain     { --p4-bg-image: var(--p4-img-rain, url("p4-bg-rain.jpg"));         --p4-bg-dim: 0.15; --p4-panel-alpha: 0.76; }
+body.p4-wall-midnight { --p4-bg-image: var(--p4-img-midnight, url("p4-bg-midnight.jpg")); --p4-bg-dim: 0.4; }
 
 body.p4-bg .Root__top-container {
   background:

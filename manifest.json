@@ -1,0 +1,11 @@
+{
+  "name": "Persona 4 Golden",
+  "description": "Yellow-and-black P4 Golden theme: CRT TV main view, dialog-box player, Arcana card album art, P4 calendar and Inaba wallpapers.",
+  "preview": "preview.png",
+  "readme": "README.md",
+  "usercss": "Persona4/user.css",
+  "schemes": "Persona4/color.ini",
+  "include": ["https://mfayaadh.github.io/spicetify-persona/Persona4/theme.js"],
+  "authors": [{ "name": "mfayaadh", "url": "https://github.com/mfayaadh" }],
+  "tags": ["persona", "yellow", "retro", "crt", "animated"]
+}

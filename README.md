@@ -1,5 +1,20 @@
 # Persona 4 — Spicetify Theme
 
+![Persona 4 Golden theme preview](preview.png)
+
+A **Persona 4 Golden** theme for Spotify via [Spicetify](https://spicetify.app): yellow and black, the main view inside a CRT television, the player bar as a P4 dialog box with the album art as an Arcana card, a P4 calendar with time of day and weather, and Inaba wallpapers.
+
+**Install**
+- **Marketplace:** open Marketplace in Spotify → Themes → search **Persona 4 Golden** → Install.
+- **Windows (PowerShell):** `iwr -useb https://raw.githubusercontent.com/mfayaadh/spicetify-persona/main/install.ps1 | iex`
+- **Linux / macOS:** `git clone https://github.com/mfayaadh/spicetify-persona && cd spicetify-persona && ./install.sh`
+
+**Use:** click the calendar (top right) to switch wallpaper. Profile menu → **Persona 4** toggles the wallpaper, song transition banner and TV frame.
+
+Panduan lengkap berbahasa Indonesia ada di bawah.
+
+---
+
 Tema Spotify (Spicetify) bergaya **Persona 4 Golden**: kuning-hitam, kotak bersudut membulat dengan garis tepi tebal, scanline CRT, color bar SMPTE, wallpaper bertema P4, dan kalender khas P4 (tanggal, hari, waktu, cuaca).
 
 ## Wallpaper
@@ -32,8 +47,33 @@ Persona4/
 ├── user.css    # styling
 ├── theme.js    # kalender, ganti wallpaper, efek TV
 └── assets/     # wallpaper (disalin ke Spotify saat apply)
-install.sh      # copy + config + apply
+install.sh      # install di Linux/macOS
+install.ps1     # install di Windows
+manifest.json   # data untuk Spicetify Marketplace
+preview.png     # gambar pratinjau
 ```
+
+## Instalasi lewat Marketplace (semua OS)
+
+1. Install Spicetify dan Marketplace (lihat bagian Windows atau Arch di bawah).
+2. Buka Spotify → **Marketplace** di sidebar → tab **Themes** → cari **Persona 4 Golden** → **Install**.
+
+Wallpaper dan script tema dimuat dari GitHub Pages, jadi perlu internet.
+
+## Instalasi (Windows)
+
+1. Install **Spotify dari spotify.com** (bukan dari Microsoft Store, karena versi Store tidak bisa dipatch). Buka sekali, login, lalu tutup.
+2. Install Spicetify (sekalian Marketplace) lewat PowerShell biasa, **bukan** sebagai Administrator:
+   ```powershell
+   iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex
+   ```
+   Saat ditanya apakah ingin memasang Marketplace, jawab **Y**.
+3. Install tema:
+   ```powershell
+   iwr -useb https://raw.githubusercontent.com/mfayaadh/spicetify-persona/main/install.ps1 | iex
+   ```
+   Atau dari hasil clone: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
+4. Spotify akan restart dengan tema Persona 4. Kalau Spotify update, jalankan `spicetify backup apply`.
 
 ## Instalasi (Arch Linux)
 
