@@ -15,6 +15,7 @@ Gaya tema selalu Golden. Yang bisa diganti hanya wallpaper-nya:
 Fitur dari `theme.js`:
 - **Kalender P4** di kanan atas top bar Spotify: `12/10 THU · After School · ☀`. Sabtu berwarna biru, Minggu merah. Cuacanya tetap sepanjang hari dan berganti tiap tanggal. **Klik kalender untuk mengganti wallpaper.**
 - **Player bar = kotak dialog P4**: bingkai kuning tebal, label nama artis di tepi atas (seperti nama pembicara), judul lagu sebagai teks dialog dengan efek mengetik, panah ▼ berkedip (klik = lagu berikutnya), dan cover album sebagai potret di kanan (klik = buka Now Playing).
+- **Panel utama = TV CRT**: konten tampil di dalam TV kuning (layar membulat dengan scanline, vignette, dan strip SMPTE). Bingkai atas menampilkan channel sesuai halaman (`CH 01 · HOME`, `CH 03 · LIKED SONGS`, `CH 04 · PLAYLIST`, …) dan lampu **ON AIR** saat lagu diputar. Di dagu TV ada kenop dan logo P4G. Bisa dimatikan lewat avatar → Persona 4 → *TV frame*.
 - **Transisi ganti lagu**: banner kuning bergaris "NOW PLAYING" meluncur masuk setiap lagu berganti, mirip transisi pergantian hari di P4. Bisa dimatikan lewat avatar → Persona 4 → *Song transition*.
 - **Sidebar = menu P4**: item yang di-hover tersorot kuning dengan kursor ▶.
 - **Panel kanan transparan** sehingga wallpaper terlihat juga di sana.
@@ -107,7 +108,7 @@ Spotify akan restart otomatis dengan tema baru.
 ### 5. Ganti wallpaper (langsung dari Spotify)
 
 - **Klik kalender P4** di kanan atas: Inaba → Rainy Night → Midnight Channel → Inaba.
-- **Menu profil**: klik avatar → **Persona 4** → pilih wallpaper, **Background off** untuk mematikannya, atau **Song transition** untuk menyalakan/mematikan banner ganti lagu.
+- **Menu profil**: klik avatar → **Persona 4** → pilih wallpaper, **Background off** untuk mematikannya, **Song transition** untuk banner ganti lagu, atau **TV frame** untuk bingkai TV di panel utama.
 
 Pilihan tersimpan otomatis. Untuk mengganti gambar, timpa file di `Persona4/assets/` dengan nama yang sama lalu jalankan `./install.sh` lagi.
 

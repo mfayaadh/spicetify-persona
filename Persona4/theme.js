@@ -28,6 +28,10 @@
     { key: "midnight", label: "Midnight Channel" },
   ];
   const WALL_KEY = "persona4:wallpaper";
+  const TV_KEY = "persona4:tv";
+  let tvOn = true;
+  try { tvOn = localStorage.getItem(TV_KEY) !== "off"; } catch (_) {}
+  document.body.classList.toggle("p4-tv", tvOn);
   const TR_KEY = "persona4:transition";
   let trOn = true;
   try { trOn = localStorage.getItem(TR_KEY) !== "off"; } catch (_) {}
@@ -108,7 +112,14 @@
       menuItems.__tr.setState(trOn);
       notify(`Song transition ${trOn ? "ON" : "OFF"}`);
     });
-    new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off, menuItems.__tr]).register();
+    menuItems.__tv = new Spicetify.Menu.Item("TV frame", tvOn, () => {
+      tvOn = !tvOn;
+      document.body.classList.toggle("p4-tv", tvOn);
+      try { localStorage.setItem(TV_KEY, tvOn ? "on" : "off"); } catch (_) {}
+      menuItems.__tv.setState(tvOn);
+      notify(`TV frame ${tvOn ? "ON" : "OFF"}`);
+    });
+    new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off, menuItems.__tr, menuItems.__tv]).register();
     refreshMenu();
   }
 
@@ -288,6 +299,62 @@
       updateDialog(false);
     }
   }, 1000);
+
+  // ---------- Main view as a CRT television ----------
+  const tvCh = document.createElement("div");
+  tvCh.id = "p4-tv-ch";
+  tvCh.innerHTML = '<span class="p4-ch-text"></span><span class="p4-onair">ON AIR</span>';
+
+  const tvChin = document.createElement("div");
+  tvChin.id = "p4-tv-chin";
+  tvChin.innerHTML =
+    '<div class="p4-knobs"><span class="p4-knob"></span><span class="p4-knob"></span></div>' +
+    '<div class="p4-grille"></div><div class="p4-logo">P4G</div>';
+
+  const CHANNELS = [
+    [/^\/$|^\/home/, "HOME"],
+    [/^\/search/, "SEARCH"],
+    [/^\/collection\/tracks/, "LIKED SONGS"],
+    [/^\/playlist\//, "PLAYLIST"],
+    [/^\/album\//, "ALBUM"],
+    [/^\/artist\//, "ARTIST"],
+    [/^\/(show|episode)\//, "PODCAST"],
+    [/^\/collection/, "LIBRARY"],
+    [/^\/lyrics/, "LYRICS"],
+    [/^\/queue/, "QUEUE"],
+  ];
+
+  function channelFor(path) {
+    const i = CHANNELS.findIndex(([re]) => re.test(path));
+    if (i >= 0) return `CH ${String(i + 1).padStart(2, "0")} · ${CHANNELS[i][1]}`;
+    const seg = (path.split("/")[1] || "TV").toUpperCase();
+    return `CH ${String(CHANNELS.length + 1).padStart(2, "0")} · ${seg}`;
+  }
+
+  function mountTv() {
+    const view = document.querySelector(".Root__main-view");
+    if (!view) return;
+    if (tvCh.parentElement !== view) view.appendChild(tvCh);
+    if (tvChin.parentElement !== view) view.appendChild(tvChin);
+  }
+
+  function updateChannel() {
+    const loc = Spicetify.Platform.History.location || {};
+    tvCh.querySelector(".p4-ch-text").textContent = channelFor(loc.pathname || "/");
+  }
+
+  function updateOnAir() {
+    let playing = false;
+    try { playing = Spicetify.Player.isPlaying(); } catch (_) {}
+    document.body.classList.toggle("p4-playing", !!playing);
+  }
+
+  mountTv();
+  updateChannel();
+  updateOnAir();
+  Spicetify.Platform.History.listen(updateChannel);
+  Spicetify.Player.addEventListener("onplaypause", updateOnAir);
+  setInterval(() => { mountTv(); updateOnAir(); }, 2000);
 
   // ---------- TV switch-on on page change ----------
   if (!reduceMotion) {
