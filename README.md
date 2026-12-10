@@ -1,0 +1,143 @@
+# Persona 4 — Spicetify Theme
+
+Tema Spotify (Spicetify) bergaya **Persona 4 Golden**: kuning-hitam, kotak bersudut membulat dengan garis tepi tebal, scanline CRT, color bar SMPTE, wallpaper bertema P4, dan kalender khas P4 (tanggal, hari, waktu, cuaca).
+
+## Wallpaper
+
+Gaya tema selalu Golden. Yang bisa diganti hanya wallpaper-nya:
+
+| Wallpaper | File |
+| --- | --- |
+| Inaba After School (sawah sore) | `assets/p4-bg-inaba.jpg` |
+| Rainy Night (jalan malam hujan, TV kuning) | `assets/p4-bg-rain.jpg` |
+| Midnight Channel (TV melayang di kabut, plus statis TV) | `assets/p4-bg-midnight.jpg` |
+
+Fitur dari `theme.js`:
+- **Kalender P4** di kanan atas top bar Spotify: `12/10 THU · After School · ☀`. Sabtu berwarna biru, Minggu merah. Cuacanya tetap sepanjang hari dan berganti tiap tanggal. **Klik kalender untuk mengganti wallpaper.**
+- **Efek TV menyala** (CRT flicker) setiap pindah halaman.
+- **Easter egg**: kalau cuaca hari itu *Rain* dan jam 00:00–00:59, statis TV Midnight Channel menyala.
+- Semua animasi mati kalau sistem diset *reduce motion*.
+
+## Struktur
+
+```
+Persona4/
+├── color.ini   # palet golden
+├── user.css    # styling
+├── theme.js    # kalender, ganti wallpaper, efek TV
+└── assets/     # wallpaper (disalin ke Spotify saat apply)
+install.sh      # copy + config + apply
+```
+
+## Instalasi (Arch Linux)
+
+### 1. Install Spotify
+
+Pilih **salah satu**. Disarankan versi AUR karena paling mudah dipatch Spicetify.
+
+```bash
+yay -S spotify
+```
+
+Lalu beri izin tulis ke folder Spotify (wajib supaya Spicetify bisa memodifikasinya):
+
+```bash
+sudo chmod a+wr /opt/spotify
+sudo chmod a+wr /opt/spotify/Apps -R
+```
+
+> Kalau pakai **Flatpak** (`flatpak install flathub com.spotify.Client`), atur path-nya di langkah 3.
+
+### 2. Install Spicetify
+
+```bash
+yay -S spicetify-cli
+```
+
+atau pakai installer resmi:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
+```
+
+(Installer resmi menaruh binary di `~/.spicetify`; buka terminal baru atau `source ~/.zshrc` supaya perintah `spicetify` dikenali.)
+
+### 3. Jalankan Spotify sekali, login, lalu tutup
+
+Spicetify butuh file `prefs` yang dibuat Spotify saat pertama kali login.
+
+```bash
+spotify    # login, tunggu sampai halaman Home muncul, lalu tutup
+spicetify  # membuat config awal (~/.config/spicetify/config-xpui.ini)
+```
+
+**Khusus Flatpak**, arahkan Spicetify ke lokasi Flatpak:
+
+```bash
+spicetify config spotify_path /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify/
+spicetify config prefs_path ~/.var/app/com.spotify.Client/config/spotify/prefs
+sudo chmod a+wr -R /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify
+```
+
+### 4. Install tema
+
+Otomatis:
+
+```bash
+cd ~/Projects/spicetify-persona
+chmod +x install.sh
+./install.sh
+```
+
+Manual (isinya sama dengan script):
+
+```bash
+cp -r ~/Projects/spicetify-persona/Persona4 ~/.config/spicetify/Themes/
+spicetify config current_theme Persona4 color_scheme golden
+spicetify config inject_css 1 replace_colors 1 overwrite_assets 1 inject_theme_js 1
+spicetify backup apply      # untuk pertama kali
+```
+
+Spotify akan restart otomatis dengan tema baru.
+
+### 5. Ganti wallpaper (langsung dari Spotify)
+
+- **Klik kalender P4** di kanan atas: Inaba → Rainy Night → Midnight Channel → Inaba.
+- **Menu profil**: klik avatar → **Persona 4** → pilih wallpaper, atau **Background off** untuk mematikannya.
+
+Pilihan tersimpan otomatis. Untuk mengganti gambar, timpa file di `Persona4/assets/` dengan nama yang sama lalu jalankan `./install.sh` lagi.
+
+### 6. Edit tema dengan live reload (opsional)
+
+```bash
+spicetify watch -s
+```
+
+Setiap kali `user.css` atau `color.ini` di `~/.config/spicetify/Themes/Persona4` disimpan, tampilan langsung ikut berubah.
+
+## Setelah Spotify update
+
+Update Spotify menimpa patch Spicetify. Jalankan:
+
+```bash
+spicetify backup apply
+```
+
+Kalau muncul error versi: `spicetify update` dulu, lalu `spicetify backup apply`.
+
+## Uninstall / kembali ke tampilan asli
+
+```bash
+spicetify restore
+```
+
+## Troubleshooting
+
+| Masalah | Solusi |
+| --- | --- |
+| `permission denied` saat apply | Ulangi perintah `chmod` di langkah 1 |
+| Tema tidak berubah | Pastikan `current_theme = Persona4` di `spicetify config`, lalu `spicetify apply` |
+| Kalender tidak muncul | `spicetify config inject_theme_js 1` lalu `spicetify apply` |
+| Font judul jadi font biasa | Font diambil dari Google Fonts; butuh internet saat Spotify dibuka |
+| Layar hitam / Spotify crash | `spicetify restore`, lalu `spicetify backup apply` |
+| Scanline terlalu tebal | Turunkan `opacity: 0.55` di blok `body::after` pada `user.css` |

@@ -1,0 +1,195 @@
+// Persona 4 — Spicetify theme script (P4 Golden style)
+// - Click the calendar to cycle the wallpaper (Inaba → Rainy Night → Midnight Channel)
+//   Profile menu > "Persona 4" lets you pick one directly or turn the wallpaper off
+// - Injects the P4 calendar (date, weekday, time of day, weather)
+// - Plays a "TV switch-on" flicker when you change pages
+// - Easter egg: rainy night at 00:00–00:59 turns on the Midnight Channel static
+
+(function persona4() {
+  const ready =
+    window.Spicetify &&
+    Spicetify.Platform &&
+    Spicetify.Platform.History &&
+    document.querySelector(".Root__main-view");
+  if (!ready) {
+    setTimeout(persona4, 300);
+    return;
+  }
+  if (window.__persona4Loaded) return; // never initialise twice
+  window.__persona4Loaded = true;
+
+  // Colours come from color.ini [golden]; the style is always P4 Golden.
+  document.body.classList.add("p4-scheme-golden", "p4-style-golden");
+
+  // ---------- Wallpapers (files in assets/, tuning in user.css) ----------
+  const WALLPAPERS = [
+    { key: "inaba", label: "Inaba After School" },
+    { key: "rain", label: "Rainy Night" },
+    { key: "midnight", label: "Midnight Channel" },
+  ];
+  const WALL_KEY = "persona4:wallpaper";
+  const BG_KEY = "persona4:background";
+  const menuItems = {};
+
+  let wall = "inaba";
+  let bgOn = true;
+  try {
+    const saved = localStorage.getItem(WALL_KEY);
+    if (WALLPAPERS.some((w) => w.key === saved)) wall = saved;
+    bgOn = localStorage.getItem(BG_KEY) !== "off";
+    localStorage.removeItem("persona4:scheme"); // left over from the old scheme switcher
+  } catch (_) {}
+
+  function notify(msg) {
+    if (Spicetify.showNotification) Spicetify.showNotification(msg);
+  }
+
+  function refreshMenu() {
+    for (const w of WALLPAPERS) if (menuItems[w.key]) menuItems[w.key].setState(bgOn && w.key === wall);
+    if (menuItems.__off) menuItems.__off.setState(!bgOn);
+  }
+
+  function setWallpaper(key, showNote) {
+    const body = document.body.classList;
+    WALLPAPERS.forEach((w) => body.remove(`p4-wall-${w.key}`));
+    body.add(`p4-wall-${key}`);
+    body.add("p4-bg");
+    wall = key;
+    bgOn = true;
+    try {
+      localStorage.setItem(WALL_KEY, key);
+      localStorage.setItem(BG_KEY, "on");
+    } catch (_) {}
+    refreshMenu();
+    if (showNote) notify(`Background — ${WALLPAPERS.find((w) => w.key === key).label}`);
+  }
+
+  function setBackgroundOff() {
+    document.body.classList.remove("p4-bg");
+    bgOn = false;
+    try { localStorage.setItem(BG_KEY, "off"); } catch (_) {}
+    refreshMenu();
+    notify("Background OFF");
+  }
+
+  // Read the wallpaper that is actually on screen, not a cached value.
+  function currentWallpaper() {
+    const found = WALLPAPERS.find((w) => document.body.classList.contains(`p4-wall-${w.key}`));
+    return found ? found.key : wall;
+  }
+
+  function nextWallpaper() {
+    const cur = currentWallpaper();
+    if (!document.body.classList.contains("p4-bg")) return setWallpaper(cur, true);
+    const i = WALLPAPERS.findIndex((w) => w.key === cur);
+    setWallpaper(WALLPAPERS[(i + 1) % WALLPAPERS.length].key, true);
+  }
+
+  setWallpaper(wall, false);
+  if (!bgOn) {
+    document.body.classList.remove("p4-bg");
+    bgOn = false;
+  }
+
+  // Profile menu (avatar, top right) > Persona 4 > wallpapers / Background off
+  if (Spicetify.Menu && Spicetify.Menu.SubMenu) {
+    const items = WALLPAPERS.map((w) => {
+      const item = new Spicetify.Menu.Item(w.label, false, () => setWallpaper(w.key, true));
+      menuItems[w.key] = item;
+      return item;
+    });
+    menuItems.__off = new Spicetify.Menu.Item("Background off", false, setBackgroundOff);
+    new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off]).register();
+    refreshMenu();
+  }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Calendar ----------
+  const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  const WEATHER = [
+    { name: "Sunny", icon: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g>' },
+    { name: "Cloudy", icon: '<path fill="currentColor" d="M7 19a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 18.8 10.1 4.5 4.5 0 0 1 18 19z"/>' },
+    { name: "Rain", icon: '<path fill="currentColor" d="M12 2C6.5 2 2.5 6 2 11h20c-.5-5-4.5-9-10-9z"/><path d="M12 11v8a2.5 2.5 0 0 1-5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' },
+    { name: "Fog", icon: '<g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h14M6 12h15M3 17h13"/></g>' },
+  ];
+
+  function timeOfDay(h) {
+    if (h >= 5 && h < 8) return "Early Morning";
+    if (h >= 8 && h < 11) return "Morning";
+    if (h >= 11 && h < 13) return "Lunchtime";
+    if (h >= 13 && h < 15) return "Afternoon";
+    if (h >= 15 && h < 18) return "After School";
+    if (h >= 18 && h < 23) return "Evening";
+    return "Late Night";
+  }
+
+  // Same weather all day, different per date (deterministic hash).
+  function weatherFor(d) {
+    let x = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    x = ((x * 2654435761) >>> 0) % 100;
+    if (x < 50) return WEATHER[0];
+    if (x < 75) return WEATHER[1];
+    if (x < 93) return WEATHER[2];
+    return WEATHER[3];
+  }
+
+  const cal = document.createElement("div");
+  cal.id = "p4-calendar";
+  cal.innerHTML =
+    '<span class="p4-date"></span>' +
+    '<span class="p4-meta"><span class="p4-day"></span><span class="p4-time"></span></span>' +
+    '<span class="p4-weather"></span>';
+  cal.addEventListener("click", nextWallpaper);
+
+  function mountCalendar() {
+    if (document.getElementById("p4-calendar")) return;
+    // Right side of the top bar, left of the bell / friends / avatar buttons.
+    // (Placing it directly in .Root__globalNav puts it under the centred search box.)
+    const right = document.querySelector(".main-globalNav-contentRight");
+    if (right) {
+      cal.classList.remove("p4-floating");
+      right.prepend(cal);
+    } else {
+      cal.classList.add("p4-floating");
+      document.body.appendChild(cal);
+    }
+  }
+
+  function updateCalendar() {
+    const now = new Date();
+    const day = now.getDay();
+    const w = weatherFor(now);
+    cal.querySelector(".p4-date").textContent = `${now.getMonth() + 1}/${now.getDate()}`;
+    const dayEl = cal.querySelector(".p4-day");
+    dayEl.textContent = DAYS[day];
+    dayEl.className = "p4-day" + (day === 6 ? " sat" : day === 0 ? " sun" : "");
+    cal.querySelector(".p4-time").textContent = timeOfDay(now.getHours());
+    cal.querySelector(".p4-weather").innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-label="${w.name}">${w.icon}</svg>`;
+    cal.title = `${w.name} — ${timeOfDay(now.getHours())}\nKlik untuk ganti background`;
+
+    const midnightChannel = w.name === "Rain" && now.getHours() === 0;
+    document.body.classList.toggle("p4-midnight-channel", midnightChannel);
+    mountCalendar();
+  }
+
+  updateCalendar();
+  setInterval(updateCalendar, 30 * 1000);
+
+  // Spotify re-renders the top bar sometimes; put the calendar back if removed.
+  setInterval(mountCalendar, 3000);
+
+  // ---------- TV switch-on on page change ----------
+  if (!reduceMotion) {
+    let timer;
+    Spicetify.Platform.History.listen(() => {
+      const view = document.querySelector(".Root__main-view");
+      if (!view) return;
+      view.classList.remove("p4-tv-on");
+      void view.offsetWidth; // restart animation
+      view.classList.add("p4-tv-on");
+      clearTimeout(timer);
+      timer = setTimeout(() => view.classList.remove("p4-tv-on"), 500);
+    });
+  }
+})();
