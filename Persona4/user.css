@@ -243,6 +243,15 @@ body.p4-bg .main-home-homeHeader {
   color: var(--p4-ink) !important;
   fill: var(--p4-ink);
 }
+/* Spotify paints its own dark hover overlay on an inner box (::after);
+   hide it so the yellow highlight shows. */
+.main-yourLibraryX-listItem:hover [class*="legacy-box"]::after,
+.main-yourLibraryX-listItem:focus-within [class*="legacy-box"]::after,
+.main-yourLibraryX-listItem:hover [class*="legacy-box"]::before,
+.main-yourLibraryX-listItem:focus-within [class*="legacy-box"]::before {
+  background: transparent !important;
+  opacity: 0 !important;
+}
 /* menu cursor */
 .main-yourLibraryX-listItem::before {
   content: "";
