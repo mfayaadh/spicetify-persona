@@ -28,6 +28,9 @@
     { key: "midnight", label: "Midnight Channel" },
   ];
   const WALL_KEY = "persona4:wallpaper";
+  const TR_KEY = "persona4:transition";
+  let trOn = true;
+  try { trOn = localStorage.getItem(TR_KEY) !== "off"; } catch (_) {}
   const BG_KEY = "persona4:background";
   const menuItems = {};
 
@@ -99,7 +102,13 @@
       return item;
     });
     menuItems.__off = new Spicetify.Menu.Item("Background off", false, setBackgroundOff);
-    new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off]).register();
+    menuItems.__tr = new Spicetify.Menu.Item("Song transition", trOn, () => {
+      trOn = !trOn;
+      try { localStorage.setItem(TR_KEY, trOn ? "on" : "off"); } catch (_) {}
+      menuItems.__tr.setState(trOn);
+      notify(`Song transition ${trOn ? "ON" : "OFF"}`);
+    });
+    new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off, menuItems.__tr]).register();
     refreshMenu();
   }
 
@@ -178,6 +187,107 @@
 
   // Spotify re-renders the top bar sometimes; put the calendar back if removed.
   setInterval(mountCalendar, 3000);
+
+  // ---------- Now playing bar as a P4 dialog box ----------
+  function trackInfo() {
+    try {
+      const item = Spicetify.Player.data.item;
+      const m = item.metadata || {};
+      let img = m.image_xlarge_url || m.image_large_url || m.image_url || "";
+      if (img.startsWith("spotify:image:")) img = "https://i.scdn.co/image/" + img.slice(14);
+      return { uri: item.uri, title: m.title || item.name || "", artist: m.artist_name || "", img };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const nameplate = document.createElement("div");
+  nameplate.id = "p4-nameplate";
+
+  const portrait = document.createElement("button");
+  portrait.id = "p4-portrait";
+  portrait.title = "Now Playing";
+  portrait.addEventListener("click", () => {
+    const btn = document.querySelector(".main-nowPlayingWidget-coverArtButton");
+    if (btn) btn.click();
+  });
+
+  const nextArrow = document.createElement("button");
+  nextArrow.id = "p4-next";
+  nextArrow.title = "Next";
+  nextArrow.addEventListener("click", () => Spicetify.Player.next());
+
+  function mountDialog() {
+    const box = document.querySelector(".main-nowPlayingBar-container");
+    if (!box) return;
+    for (const el of [nameplate, nextArrow, portrait]) if (el.parentElement !== box) box.appendChild(el);
+  }
+
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  let lastUri = null;
+  function updateDialog(animate) {
+    const t = trackInfo();
+    mountDialog();
+    nameplate.style.display = t && t.artist ? "" : "none";
+    if (!t) return;
+    nameplate.textContent = t.artist || "???";
+    portrait.style.backgroundImage = t.img ? `url("${t.img}")` : "";
+    if (animate && !reduceMotion) {
+      restart(nameplate, "p4-pop");
+      restart(portrait, "p4-enter");
+      const text = document.querySelector(".main-nowPlayingWidget-nowPlaying > div:nth-child(2)");
+      if (text) restart(text, "p4-typing");
+    }
+  }
+
+  // ---------- Song change: P4 "next day" banner ----------
+  const banner = document.createElement("div");
+  banner.id = "p4-transition";
+  banner.innerHTML =
+    '<div class="p4-tr-badge"><b>&#9835;</b><small>NEXT</small></div>' +
+    '<div class="p4-tr-text"><div class="p4-tr-label">NOW PLAYING</div>' +
+    '<div class="p4-tr-title"></div><div class="p4-tr-artist"></div></div>';
+  document.body.appendChild(banner);
+
+  function showBanner(t) {
+    if (!trOn || reduceMotion || document.hidden) return;
+    banner.querySelector(".p4-tr-title").textContent = t.title;
+    banner.querySelector(".p4-tr-artist").textContent = t.artist;
+    restart(banner, "p4-show");
+  }
+  banner.addEventListener("animationend", (e) => {
+    if (e.target === banner) banner.classList.remove("p4-show");
+  });
+
+  const startedAt = Date.now();
+  Spicetify.Player.addEventListener("songchange", () => {
+    // metadata can lag a moment behind the event
+    setTimeout(() => {
+      const t = trackInfo();
+      if (!t || t.uri === lastUri) return;
+      lastUri = t.uri;
+      updateDialog(true);
+      if (Date.now() - startedAt > 4000) showBanner(t);
+    }, 150);
+  });
+
+  lastUri = (trackInfo() || {}).uri || null;
+  updateDialog(false);
+  // React re-renders the bar now and then; put our pieces back.
+  // Player data is often not ready at start-up, so keep filling until it is.
+  setInterval(() => {
+    mountDialog();
+    const t = trackInfo();
+    if (t && (!nameplate.textContent || nameplate.textContent === "???" || t.uri !== lastUri)) {
+      lastUri = t.uri;
+      updateDialog(false);
+    }
+  }, 1000);
 
   // ---------- TV switch-on on page change ----------
   if (!reduceMotion) {
