@@ -215,9 +215,24 @@
   const nameplate = document.createElement("div");
   nameplate.id = "p4-nameplate";
 
+  // Major Arcana plus the two P4 additions (Aeon, Jester)
+  const ARCANA = [
+    ["0", "FOOL"], ["I", "MAGICIAN"], ["II", "PRIESTESS"], ["III", "EMPRESS"], ["IV", "EMPEROR"],
+    ["V", "HIEROPHANT"], ["VI", "LOVERS"], ["VII", "CHARIOT"], ["VIII", "JUSTICE"], ["IX", "HERMIT"],
+    ["X", "FORTUNE"], ["XI", "STRENGTH"], ["XII", "HANGED MAN"], ["XIII", "DEATH"], ["XIV", "TEMPERANCE"],
+    ["XV", "DEVIL"], ["XVI", "TOWER"], ["XVII", "STAR"], ["XVIII", "MOON"], ["XIX", "SUN"],
+    ["XX", "JUDGEMENT"], ["XXI", "WORLD"], ["XXII", "AEON"], ["?", "JESTER"],
+  ];
+  function arcanaFor(uri) {
+    let h = 2166136261;
+    for (let i = 0; i < uri.length; i++) h = Math.imul(h ^ uri.charCodeAt(i), 16777619);
+    return ARCANA[(h >>> 0) % ARCANA.length];
+  }
+
   const portrait = document.createElement("button");
   portrait.id = "p4-portrait";
   portrait.title = "Now Playing";
+  portrait.innerHTML = '<span class="p4-arc-num"></span><span class="p4-arc-art"></span><span class="p4-arc-name"></span>';
   portrait.addEventListener("click", () => {
     const btn = document.querySelector(".main-nowPlayingWidget-coverArtButton");
     if (btn) btn.click();
@@ -247,7 +262,11 @@
     nameplate.style.display = t && t.artist ? "" : "none";
     if (!t) return;
     nameplate.textContent = t.artist || "???";
-    portrait.style.backgroundImage = t.img ? `url("${t.img}")` : "";
+    portrait.querySelector(".p4-arc-art").style.backgroundImage = t.img ? `url("${t.img}")` : "";
+    const [num, name] = arcanaFor(t.uri || t.title);
+    portrait.querySelector(".p4-arc-num").textContent = num;
+    portrait.querySelector(".p4-arc-name").textContent = name;
+    portrait.title = `${name} — Now Playing`;
     if (animate && !reduceMotion) {
       restart(nameplate, "p4-pop");
       restart(portrait, "p4-enter");

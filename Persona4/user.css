@@ -403,31 +403,78 @@ body.p4-bg .main-home-homeHeader {
   50%      { transform: translateY(4px); opacity: 0.55; }
 }
 
-/* Bust-up portrait (album art) on the right, popping out of the box */
+/* Arcana card (album art) on the right, popping out of the box.
+   Each track gets a fixed Major Arcana (plus P4's Aeon and Jester);
+   the card flips over on song change, like Shuffle Time. */
 #p4-portrait {
   position: absolute;
-  right: 18px;
+  right: 22px;
   bottom: 6px;
   z-index: 4;
-  width: 132px;
-  height: 132px;
-  padding: 0;
+  width: 104px;
+  height: 160px;
+  padding: 7px 7px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
   border: 3px solid var(--p4-yellow);
-  border-radius: 14px;
-  background: var(--spice-card) center / cover no-repeat;
+  border-radius: 10px;
+  background:
+    radial-gradient(rgba(var(--p4-yellow-rgb), 0.16) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg, #17140a, #050402);
   box-shadow: 0 0 0 3px var(--p4-ink), 6px 6px 0 3px var(--p4-ink);
-  transform: rotate(-3deg);
+  transform: rotate(-4deg);
+  transform-origin: 50% 100%;
   cursor: pointer;
-  transition: transform 0.18s var(--p4-ease);
+  transition: transform 0.2s var(--p4-ease);
+  color: var(--p4-yellow);
+  font-family: "Bebas Neue", var(--p4-font-head);
 }
-#p4-portrait:hover { transform: rotate(0deg) scale(1.04); }
-#p4-portrait.p4-enter { animation: p4-portrait-in 0.45s var(--p4-ease) both; }
-@keyframes p4-portrait-in {
-  from { transform: translateX(40px) rotate(4deg); opacity: 0; }
-  to   { transform: rotate(-3deg); opacity: 1; }
+/* thin inner frame, like the border of a tarot card */
+#p4-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(var(--p4-yellow-rgb), 0.55);
+  border-radius: 6px;
+  pointer-events: none;
+}
+#p4-portrait:hover { transform: rotate(0deg) translateY(-6px) scale(1.04); }
+#p4-portrait .p4-arc-num {
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+#p4-portrait .p4-arc-art {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--spice-card) center / cover no-repeat;
+  box-shadow: 0 0 0 2px var(--p4-yellow);
+}
+#p4-portrait .p4-arc-name {
+  margin: 0 -7px;
+  padding: 3px 4px 4px;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--p4-ink);
+  background: var(--p4-yellow);
+  border-radius: 0 0 6px 6px;
+}
+#p4-portrait.p4-enter { animation: p4-card-flip 0.6s var(--p4-ease) both; }
+@keyframes p4-card-flip {
+  0%   { transform: perspective(500px) rotateY(90deg) rotate(-4deg); filter: brightness(2.2); }
+  55%  { transform: perspective(500px) rotateY(-12deg) rotate(-4deg); filter: brightness(1.2); }
+  100% { transform: perspective(500px) rotateY(0deg) rotate(-4deg); filter: none; }
 }
 /* keep the right-hand buttons clear of the portrait */
-.main-nowPlayingBar-right { padding-right: 150px; }
+.main-nowPlayingBar-right { padding-right: 140px; }
 
 .main-nowPlayingWidget-coverArt img,
 .main-coverSlotCollapsed-container img,
