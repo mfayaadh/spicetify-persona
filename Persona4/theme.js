@@ -341,10 +341,53 @@
   tvChin.id = "p4-tv-chin";
   tvChin.innerHTML =
     '<div class="p4-knobs"><span class="p4-knob"></span><span class="p4-knob"></span><span class="p4-led"></span></div>' +
+    '<div class="p4-tv-nav">' +
+    '<button class="p4-tv-btn" data-nav="back" aria-label="Go back" data-label="BACK"><svg viewBox="0 0 16 16"><path d="M10.6 1.4 3.4 8l7.2 6.6 2.1-2.3L8 8l4.7-4.3z"/></svg></button>' +
+    '<button class="p4-tv-btn" data-nav="forward" aria-label="Go forward" data-label="FWD"><svg viewBox="0 0 16 16"><path d="M5.4 1.4 12.6 8l-7.2 6.6-2.1-2.3L8 8 3.3 3.7z"/></svg></button>' +
+    '<button class="p4-tv-btn" data-nav="home" aria-label="Home" data-label="HOME"><svg viewBox="0 0 16 16"><path d="M8 .8.6 7.3l1.7 1.9 1-.9V15h3.9v-4.2h1.6V15h3.9V8.3l1 .9 1.7-1.9z"/></svg></button>' +
+    '</div>' +
     '<div class="p4-grille"></div><div class="p4-logo">P4G</div>';
+
+  // Back / forward / home live on the TV (the top-bar ones hide while the TV is on).
+  const History = Spicetify.Platform.History;
+  tvChin.addEventListener("click", (e) => {
+    const btn = e.target.closest(".p4-tv-btn");
+    if (!btn || btn.disabled) return;
+    const nav = btn.dataset.nav;
+    if (nav === "back") History.goBack();
+    else if (nav === "forward") History.goForward();
+    else if (nav === "home") History.push("/");
+  });
+  function updateNavButtons() {
+    const can = (n) => { try { return History.canGo(n); } catch (_) { return true; } };
+    tvChin.querySelector('[data-nav="back"]').disabled = !can(-1);
+    tvChin.querySelector('[data-nav="forward"]').disabled = !can(1);
+  }
 
   const tvFx = document.createElement("div");
   tvFx.id = "p4-tv-fx";
+
+  // Expanded Now Playing view (big lyrics + track art) gets its own TV set.
+  // Its wrapper has a generated class name, so find it by its stable child.
+  const npvCh = document.createElement("div");
+  npvCh.id = "p4-npv-ch";
+  npvCh.innerHTML = '<span>CH 00 · NOW PLAYING</span><span class="p4-onair">ON AIR</span>';
+  const npvChin = document.createElement("div");
+  npvChin.id = "p4-npv-chin";
+  npvChin.innerHTML =
+    '<div class="p4-knobs"><span class="p4-knob"></span><span class="p4-knob"></span><span class="p4-led"></span></div>' +
+    '<div class="p4-grille"></div><div class="p4-logo">P4G</div>';
+
+  function mountNpvTv() {
+    const top = document.querySelector(".Root__top-container");
+    const wrap = top && [...top.children].find((c) => c.querySelector(":scope > .main-actionBar-ActionBarContainer"));
+    for (const old of document.querySelectorAll(".p4-npv-tv")) if (old !== wrap) old.classList.remove("p4-npv-tv");
+    if (!wrap) { npvCh.remove(); npvChin.remove(); return; }
+    wrap.classList.add("p4-npv-tv");
+    if (npvCh.parentElement !== wrap) wrap.appendChild(npvCh);
+    if (npvChin.parentElement !== wrap) wrap.appendChild(npvChin);
+    clearCard();
+  }
 
   const CHANNELS = [
     [/^\/$|^\/home/, "HOME"],
@@ -368,10 +411,28 @@
 
   function mountTv() {
     const view = document.querySelector(".Root__main-view");
-    if (!view) return;
-    if (tvCh.parentElement !== view) view.appendChild(tvCh);
-    if (tvChin.parentElement !== view) view.appendChild(tvChin);
-    if (tvFx.parentElement !== view) view.appendChild(tvFx);
+    if (view) {
+      if (tvCh.parentElement !== view) view.appendChild(tvCh);
+      if (tvChin.parentElement !== view) view.appendChild(tvChin);
+      if (tvFx.parentElement !== view) view.appendChild(tvFx);
+    }
+    clearCard();
+  }
+
+  // With the right sidebar closed, the Arcana card pokes up onto the TV chin:
+  // keep the chin's buttons and badge out from under it.
+  function clearCard() {
+    const card = document.getElementById("p4-portrait");
+    const c = card && card.getBoundingClientRect();
+    for (const chin of [tvChin, npvChin]) {
+      const host = chin.parentElement;
+      if (!host || !c || !c.width) { chin.style.paddingRight = ""; continue; }
+      const h = host.getBoundingClientRect();
+      const chinRight = h.right - 30;
+      const overlaps = c.left < chinRight && c.right > h.left;
+      const pad = overlaps ? Math.round(chinRight - c.left + 10) : 0;
+      chin.style.paddingRight = pad > 0 ? pad + "px" : "";
+    }
   }
 
   function updateChannel() {
@@ -388,9 +449,18 @@
   mountTv();
   updateChannel();
   updateOnAir();
-  Spicetify.Platform.History.listen(updateChannel);
+  updateNavButtons();
+  Spicetify.Platform.History.listen(() => { updateChannel(); updateNavButtons(); });
   Spicetify.Player.addEventListener("onplaypause", updateOnAir);
-  setInterval(() => { mountTv(); updateOnAir(); }, 2000);
+  window.addEventListener("resize", clearCard);
+  setInterval(() => { mountTv(); mountNpvTv(); updateOnAir(); }, 2000);
+  // React swaps the expanded view in and out as a direct child of the top container
+  (function watchTop() {
+    const top = document.querySelector(".Root__top-container");
+    if (!top) return setTimeout(watchTop, 500);
+    new MutationObserver(mountNpvTv).observe(top, { childList: true });
+    mountNpvTv();
+  })();
 
   // ---------- TV switch-on on page change ----------
   if (!reduceMotion) {

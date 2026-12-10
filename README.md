@@ -26,13 +26,13 @@ Spicetify must be installed first; see the full guides below.
 | Rainy Night (rainy street, glowing yellow TV) | `assets/p4-bg-rain.jpg` |
 | Midnight Channel (TVs floating in yellow fog, plus TV static) | `assets/p4-bg-midnight.jpg` |
 
-**Main view as a CRT TV.** Content plays inside a yellow television: rounded screen with thick scanlines, an RGB phosphor mask, darkened bulged-glass corners, a glass reflection, subtle flicker, a rolling refresh band, a static burst when you change channel (page), and page titles with red/cyan colour bleed. The top bezel shows the channel for the current page (`CH 01 · HOME`, `CH 03 · LIKED SONGS`, `CH 04 · PLAYLIST`, …) and an **ON AIR** light while music plays. The chin has two dial knobs, a power LED (green while playing) and a P4G badge.
+**Main view as a CRT TV.** Content plays inside a yellow television: rounded screen with thick scanlines, an RGB phosphor mask, darkened bulged-glass corners, a glass reflection, subtle flicker, a rolling refresh band, a static burst when you change channel (page), and page titles with red/cyan colour bleed. The top bezel shows the channel for the current page (`CH 01 · HOME`, `CH 03 · LIKED SONGS`, `CH 04 · PLAYLIST`, …) and an **ON AIR** light while music plays. The chin has two dial knobs, a power LED (green while playing), the **back / forward / home** buttons (the top-bar ones hide while the TV is on) and a P4G badge. The **expanded Now Playing view** (big lyrics and track art) plays on the same kind of TV, as `CH 00 · NOW PLAYING`.
 
 **Player bar as a P4 dialog box.** A thick yellow frame, the artist in a nameplate on the top edge (like the speaker's name), and the track title typed out as the line of dialogue.
 
 **Album art as an Arcana card.** Every track maps to a fixed Arcana (the 22 Major Arcana plus P4's Aeon and Jester). The card flips over on song change, like Shuffle Time. On hover it rises out of the box, glows and shines. Click it to open Now Playing.
 
-**Controls as P4 commands.** Shuffle, back, next and repeat use chunky custom icons in tiles. On hover a tile turns yellow, tilts, and shows its command name. Play/pause is a solid yellow tile.
+**Controls as P4 commands.** Shuffle, back, next and repeat use chunky custom icons in tiles. On hover a tile turns yellow, tilts, and shows its command name. Play/pause is a solid yellow tile, a size up.
 
 **And also:**
 - **P4 calendar** in the top bar: `12/10 THU · After School · ☀`. Saturday is blue and Sunday red. The weather is fixed for the day and changes with the date.
