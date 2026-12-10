@@ -376,7 +376,26 @@
   npvChin.id = "p4-npv-chin";
   npvChin.innerHTML =
     '<div class="p4-knobs"><span class="p4-knob"></span><span class="p4-knob"></span><span class="p4-led"></span></div>' +
+    '<div class="p4-tv-nav">' +
+    '<button class="p4-tv-btn" data-nav="close" aria-label="Back" data-label="BACK"><svg viewBox="0 0 16 16"><path d="M10.6 1.4 3.4 8l7.2 6.6 2.1-2.3L8 8l4.7-4.3z"/></svg></button>' +
+    '<button class="p4-tv-btn" data-nav="home" aria-label="Home" data-label="HOME"><svg viewBox="0 0 16 16"><path d="M8 .8.6 7.3l1.7 1.9 1-.9V15h3.9v-4.2h1.6V15h3.9V8.3l1 .9 1.7-1.9z"/></svg></button>' +
+    '</div>' +
     '<div class="p4-grille"></div><div class="p4-logo">P4G</div>';
+
+  // On this TV, BACK closes the expanded view (back to where you were) and
+  // HOME closes it and goes home. Spotify's own close button is the last one
+  // in the view's header; its label is localised, so go by position.
+  function closeNpv() {
+    const wrap = document.querySelector(".p4-npv-tv");
+    const btns = wrap && wrap.firstElementChild ? wrap.firstElementChild.querySelectorAll("button") : [];
+    if (btns.length) btns[btns.length - 1].click();
+  }
+  npvChin.addEventListener("click", (e) => {
+    const btn = e.target.closest(".p4-tv-btn");
+    if (!btn) return;
+    closeNpv();
+    if (btn.dataset.nav === "home") setTimeout(() => History.push("/"), 50);
+  });
 
   function mountNpvTv() {
     const top = document.querySelector(".Root__top-container");
@@ -412,6 +431,11 @@
   function mountTv() {
     const view = document.querySelector(".Root__main-view");
     if (view) {
+      // free accounts get a banner ad under the page; make it part of the screen
+      const ad = [...view.children].find((c) => c.querySelector(':scope iframe[src*="leaderboard"]'));
+      for (const old of view.querySelectorAll(".p4-tv-ad")) if (old !== ad) old.classList.remove("p4-tv-ad");
+      if (ad) ad.classList.add("p4-tv-ad");
+      view.classList.toggle("p4-has-ad", !!ad && ad.offsetHeight > 0);
       if (tvCh.parentElement !== view) view.appendChild(tvCh);
       if (tvChin.parentElement !== view) view.appendChild(tvChin);
       if (tvFx.parentElement !== view) view.appendChild(tvFx);

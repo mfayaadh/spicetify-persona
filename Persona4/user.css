@@ -1013,13 +1013,13 @@ body.p4-playing #p4-npv-chin .p4-led {
 }
 
 /* back / forward / home as buttons on the TV chin */
-#p4-tv-chin .p4-tv-nav {
+.p4-tv-nav {
   display: flex;
   gap: 8px;
   margin-left: 20px;
   pointer-events: auto;
 }
-#p4-tv-chin .p4-tv-btn {
+.p4-tv-btn {
   position: relative;
   display: grid;
   place-items: center;
@@ -1034,29 +1034,29 @@ body.p4-playing #p4-npv-chin .p4-led {
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
-#p4-tv-chin .p4-tv-btn svg {
+.p4-tv-btn svg {
   width: 13px;
   height: 13px;
   fill: currentColor;
 }
-#p4-tv-chin .p4-tv-btn:not(:disabled):hover {
+.p4-tv-btn:not(:disabled):hover {
   background: #fff;
   color: var(--p4-ink);
   transform: translateY(-2px) rotate(-4deg);
 }
-#p4-tv-chin .p4-tv-btn:not(:disabled):active {
+.p4-tv-btn:not(:disabled):active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
 }
-#p4-tv-chin .p4-tv-btn:focus-visible {
+.p4-tv-btn:focus-visible {
   outline: 2px solid var(--p4-ink);
   outline-offset: 2px;
 }
-#p4-tv-chin .p4-tv-btn:disabled {
+.p4-tv-btn:disabled {
   opacity: 0.35;
   cursor: default;
 }
-#p4-tv-chin .p4-tv-btn:not(:disabled):hover::after {
+.p4-tv-btn:not(:disabled):hover::after {
   content: attr(data-label);
   position: absolute;
   bottom: calc(100% + 8px);
@@ -1080,6 +1080,52 @@ body.p4-tv .main-globalNav-historyButtonsContainer {
 }
 body.p4-tv .main-globalNav-searchContainer > button {
   display: none !important;
+}
+
+/* Free accounts: Spotify puts a banner ad under the page (theme.js marks it
+   .p4-tv-ad). Join it to the screen so the TV stays one piece: the page keeps
+   the top half of the rim, the ad the bottom half, like a commercial break. */
+html body.p4-tv .Root__main-view.p4-has-ad .main-view-container {
+  height: auto;
+  border-radius: 30px 30px 0 0 / 26px 26px 0 0;
+  clip-path: inset(-14px -14px 0 -14px round 44px 44px 0 0);
+}
+html body.p4-tv .Root__main-view.p4-has-ad .main-view-container::before { display: none; }
+html body.p4-tv .Root__main-view.p4-has-ad > .p4-tv-ad {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 30px 30px / 0 0 26px 26px;
+  background-color: rgba(var(--spice-rgb-main), 0.95) !important;
+  box-shadow:
+    0 0 0 4px var(--p4-ink),
+    0 0 0 9px #2b2614,
+    0 0 0 11px rgba(0, 0, 0, 0.35),
+    0 0 0 13px rgba(255, 255, 255, 0.18);
+  clip-path: inset(0 -14px -14px -14px round 0 0 44px 44px);
+}
+/* glass over the ad too, and the SMPTE bars move under it */
+html body.p4-tv .Root__main-view.p4-has-ad > .p4-tv-ad::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 30%);
+  box-shadow: inset 0 -30px 40px -20px rgba(0, 0, 0, 0.7);
+}
+html body.p4-tv .Root__main-view.p4-has-ad > .p4-tv-ad::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 51;
+  height: 9px;
+  pointer-events: none;
+  background: var(--p4-smpte);
 }
 
 /* ---------- Expanded Now Playing view as a CRT (body.p4-tv, theme.js) ----------
