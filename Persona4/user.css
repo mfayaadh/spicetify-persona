@@ -30,31 +30,21 @@
       rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
 }
 
-/* ---------- CRT scanlines + vignette over the whole client ---------- */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  background:
-    var(--p4-scanlines),
-    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
-  opacity: 0.55;
-  mix-blend-mode: multiply;
-}
+/* Performance note: no full-window overlay, no mix-blend-mode and no
+   backdrop-filter. Each of those made Spotify (Chromium under XWayland)
+   recomposite the whole window on scroll: measured 14 fps vs ~60 without.
+   Scanlines live only on the TV screen. */
 
 /* Midnight Channel: moving TV static + yellow fog */
 body.p4-bg.p4-wall-midnight::before,
 body.p4-midnight-channel::before {
   content: "";
   position: fixed;
-  inset: -50%;
+  inset: 0;
   pointer-events: none;
   z-index: 9998;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
   opacity: 0.06;
-  animation: p4-static 0.6s steps(6) infinite;
 }
 body.p4-midnight-channel::before { opacity: 0.16; }
 
@@ -62,14 +52,6 @@ body.p4-bg.p4-wall-midnight .Root__main-view {
   background-image: radial-gradient(ellipse at 50% 120%, rgba(255, 225, 0, 0.08), transparent 60%);
 }
 
-@keyframes p4-static {
-  0%   { transform: translate(0, 0); }
-  20%  { transform: translate(-5%, 3%); }
-  40%  { transform: translate(4%, -6%); }
-  60%  { transform: translate(-3%, 5%); }
-  80%  { transform: translate(6%, 2%); }
-  100% { transform: translate(0, 0); }
-}
 
 /* ---------- Layout panels: TV-screen boxes ---------- */
 .Root__top-container {
@@ -87,12 +69,11 @@ body.p4-bg.p4-wall-midnight .Root__main-view {
 :root {
   --p4-bg-image: url("p4-bg-inaba.jpg");
   --p4-bg-dim: 0.45;      /* darkening over the wallpaper */
-  --p4-panel-alpha: 0.72; /* panel opacity, lower = more wallpaper */
-  --p4-panel-blur: 10px;
+  --p4-panel-alpha: 0.8;  /* panel opacity, lower = more wallpaper */
 }
 /* per-wallpaper tuning: the Inaba art is bright, the rain art is already dark */
 body.p4-wall-inaba    { --p4-bg-image: url("p4-bg-inaba.jpg");    --p4-bg-dim: 0.55; }
-body.p4-wall-rain     { --p4-bg-image: url("p4-bg-rain.jpg");     --p4-bg-dim: 0.15; --p4-panel-alpha: 0.68; }
+body.p4-wall-rain     { --p4-bg-image: url("p4-bg-rain.jpg");     --p4-bg-dim: 0.15; --p4-panel-alpha: 0.76; }
 body.p4-wall-midnight { --p4-bg-image: url("p4-bg-midnight.jpg"); --p4-bg-dim: 0.4; }
 
 body.p4-bg .Root__top-container {
@@ -107,7 +88,6 @@ body.p4-bg .Root__nav-bar,
 body.p4-bg .Root__main-view,
 body.p4-bg .Root__right-sidebar {
   background-color: rgba(var(--spice-rgb-main), var(--p4-panel-alpha)) !important;
-  backdrop-filter: blur(var(--p4-panel-blur));
 }
 body.p4-bg .Root__now-playing-bar,
 body.p4-bg .Root__globalNav {
@@ -183,8 +163,7 @@ body.p4-bg .main-home-homeHeader {
 .main-card-card {
   background-color: var(--spice-card) !important;
   border-radius: var(--p4-radius) !important;
-  box-shadow: inset 0 0 0 2px rgba(var(--p4-yellow-rgb), 0.12);
-  transition: transform 0.18s var(--p4-ease), box-shadow 0.18s ease, background 0.18s ease;
+  transition: transform 0.18s var(--p4-ease), background 0.18s ease;
 }
 .main-card-card:hover {
   background-color: var(--spice-highlight) !important;
@@ -320,8 +299,13 @@ body.p4-bg .main-home-homeHeader {
   pointer-events: none;
 }
 .main-nowPlayingBar-nowPlayingBar {
-  padding-top: 6px;
+  height: auto !important;   /* Spotify fixes it at 72px */
+  min-height: 88px !important;
+  padding-top: 12px !important;
+  padding-bottom: 14px !important; /* keep the progress bar off the SMPTE strip */
+  align-items: center;
 }
+.player-controls { margin-bottom: 4px; }
 
 /* Speaker nameplate (artist) */
 #p4-nameplate {
@@ -439,10 +423,9 @@ body.p4-bg .main-home-homeHeader {
   inset: 0;
   border-radius: 7px;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.6) 45%, rgba(255, 240, 106, 0.4) 50%, transparent 62%) no-repeat;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 240, 106, 0.25) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%;
   background-position: 160% 0;
-  mix-blend-mode: screen;
   opacity: 0;
 }
 #p4-portrait:hover::after {
@@ -509,8 +492,8 @@ body.p4-bg .main-home-homeHeader {
 }
 .player-controls__left > button,
 .player-controls__right > button {
-  width: 36px !important;
-  height: 36px !important;
+  width: 32px !important;
+  height: 32px !important;
   background: rgba(0, 0, 0, 0.45) !important;
   box-shadow: inset 0 0 0 2px rgba(var(--p4-yellow-rgb), 0.45);
   color: var(--p4-yellow) !important;
@@ -608,29 +591,32 @@ body.p4-bg .main-home-homeHeader {
 [data-testid="control-button-repeat"]:not([aria-checked="mixed"]):hover::after { content: "REPEAT"; }
 [data-testid="control-button-playpause"]:hover::after { content: "PLAY / PAUSE"; transform: translateX(-50%); }
 
-/* play/pause: big yellow badge with a spinning dashed ring on hover */
+/* play/pause: the "selected command" tile, solid yellow, a size up */
 .player-controls [data-testid="control-button-playpause"] {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 50% !important;
-  overflow: visible !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: var(--p4-yellow) var(--p4-stripes) !important;
+  box-shadow: 0 0 0 2px var(--p4-ink), 3px 3px 0 2px var(--p4-ink);
+  transform: rotate(-4deg);
 }
-.player-controls [data-testid="control-button-playpause"]::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 2px dashed var(--p4-yellow);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  pointer-events: none;
+.player-controls [data-testid="control-button-playpause"] > span {
+  background: transparent !important;
+  box-shadow: none !important;
 }
-.player-controls [data-testid="control-button-playpause"]:hover::before {
-  opacity: 1;
-  background: none;
-  animation: p4-spin 3s linear infinite;
+.player-controls [data-testid="control-button-playpause"] svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--p4-ink) !important;
+  color: var(--p4-ink) !important;
 }
-@keyframes p4-spin { to { transform: rotate(360deg); } }
+.player-controls [data-testid="control-button-playpause"]:hover {
+  transform: translateY(-3px) rotate(0deg) scale(1.08);
+  background: #fff06a var(--p4-stripes) !important;
+}
+.player-controls [data-testid="control-button-playpause"]:active {
+  transform: rotate(-4deg) scale(0.94);
+}
 
 /* small buttons next to the title (add / hide) */
 .main-nowPlayingBar-left button:not(.main-nowPlayingWidget-coverArtButton):hover {
@@ -645,22 +631,19 @@ body.p4-bg .main-home-homeHeader {
   box-shadow: 0 0 0 2px var(--p4-yellow), 3px 3px 0 2px var(--p4-ink) !important;
 }
 
-/* Play button: big yellow badge */
+/* Big play buttons on pages (playlist/album headers, cards) */
 .main-playButton-PlayButton button,
-[data-testid="play-button"] > span,
-[data-testid="control-button-playpause"] {
+[data-testid="play-button"] > span {
   background-color: var(--p4-yellow) !important;
   color: var(--p4-ink) !important;
   box-shadow: 3px 3px 0 var(--p4-ink), 0 0 0 2px var(--p4-ink) inset;
   transition: transform 0.12s var(--p4-ease);
 }
 .main-playButton-PlayButton button svg,
-[data-testid="play-button"] svg,
-[data-testid="control-button-playpause"] svg {
+[data-testid="play-button"] svg {
   fill: var(--p4-ink) !important;
   color: var(--p4-ink) !important;
 }
-[data-testid="control-button-playpause"]:hover,
 .main-playButton-PlayButton button:hover { transform: scale(1.08); }
 
 /* Progress & volume bars */
@@ -777,7 +760,6 @@ html body.p4-tv .Root__main-view {
   background:
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 10px, transparent 10px 20px),
     linear-gradient(165deg, #fff06a 0%, var(--p4-yellow) 35%, #e3c400 100%) !important;
-  backdrop-filter: none;
   box-shadow:
     inset 0 0 0 3px var(--p4-ink),
     inset 0 4px 0 6px rgba(255, 255, 255, 0.25),
@@ -793,7 +775,6 @@ html body.p4-tv .main-view-container {
 }
 html body.p4-tv.p4-bg .main-view-container {
   background-color: rgba(var(--spice-rgb-main), 0.9) !important;
-  backdrop-filter: blur(var(--p4-panel-blur));
 }
 /* glass: scanlines, vignette and a soft reflection */
 html body.p4-tv .main-view-container::after {
