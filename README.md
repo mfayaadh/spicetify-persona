@@ -1,188 +1,136 @@
 # Persona 4 — Spicetify Theme
 
+[Bahasa Indonesia](README.id.md)
+
 ![Persona 4 Golden theme preview](preview.png)
 
-A **Persona 4 Golden** theme for Spotify via [Spicetify](https://spicetify.app): yellow and black, the main view inside a CRT television, the player bar as a P4 dialog box with the album art as an Arcana card, a P4 calendar with time of day and weather, and Inaba wallpapers.
+A **Persona 4 Golden** theme for Spotify, built with [Spicetify](https://spicetify.app). Yellow and black, the main view inside a CRT television, the player bar as a P4 dialog box with the album art as an Arcana card, a P4 calendar with time of day and weather, and Inaba wallpapers.
 
-**Install**
-- **Marketplace:** open Marketplace in Spotify → Themes → search **Persona 4 Golden** → Install.
-- **Windows (PowerShell):** `iwr -useb https://raw.githubusercontent.com/mfayaadh/spicetify-persona/main/install.ps1 | iex`
-- **Linux / macOS:** `git clone https://github.com/mfayaadh/spicetify-persona && cd spicetify-persona && ./install.sh`
+## Quick install
 
-**Use:** click the calendar (top right) to switch wallpaper. Profile menu → **Persona 4** toggles the wallpaper, song transition banner and TV frame.
+| Platform | Command |
+| --- | --- |
+| **Marketplace** (any OS) | Spotify → **Marketplace** → **Themes** → search **Persona 4 Golden** → **Install** |
+| **Windows** (PowerShell) | `iwr -useb https://raw.githubusercontent.com/mfayaadh/spicetify-persona/main/install.ps1 \| iex` |
+| **Linux / macOS** | `git clone https://github.com/mfayaadh/spicetify-persona && cd spicetify-persona && ./install.sh` |
 
-Panduan lengkap berbahasa Indonesia ada di bawah.
+Spicetify must be installed first; see the full guides below.
 
----
+## Features
 
-Tema Spotify (Spicetify) bergaya **Persona 4 Golden**: kuning-hitam, kotak bersudut membulat dengan garis tepi tebal, scanline CRT, color bar SMPTE, wallpaper bertema P4, dan kalender khas P4 (tanggal, hari, waktu, cuaca).
-
-## Wallpaper
-
-Gaya tema selalu Golden. Yang bisa diganti hanya wallpaper-nya:
+**Wallpapers.** The style is always P4 Golden; only the wallpaper changes. Click the calendar in the top bar to cycle through them.
 
 | Wallpaper | File |
 | --- | --- |
-| Inaba After School (sawah sore) | `assets/p4-bg-inaba.jpg` |
-| Rainy Night (jalan malam hujan, TV kuning) | `assets/p4-bg-rain.jpg` |
-| Midnight Channel (TV melayang di kabut, plus statis TV) | `assets/p4-bg-midnight.jpg` |
+| Inaba After School (rice fields at sunset) | `assets/p4-bg-inaba.jpg` |
+| Rainy Night (rainy street, glowing yellow TV) | `assets/p4-bg-rain.jpg` |
+| Midnight Channel (TVs floating in yellow fog, plus TV static) | `assets/p4-bg-midnight.jpg` |
 
-Fitur dari `theme.js`:
-- **Kalender P4** di kanan atas top bar Spotify: `12/10 THU · After School · ☀`. Sabtu berwarna biru, Minggu merah. Cuacanya tetap sepanjang hari dan berganti tiap tanggal. **Klik kalender untuk mengganti wallpaper.**
-- **Player bar = kotak dialog P4**: bingkai kuning tebal, label nama artis di tepi atas (seperti nama pembicara), judul lagu sebagai teks dialog dengan efek mengetik, dan cover album sebagai **kartu Arcana** di kanan (klik = buka Now Playing). Setiap lagu mendapat Arcana tetap (22 Arcana mayor + Aeon dan Jester khas P4), dan kartunya berputar setiap ganti lagu seperti Shuffle Time. Saat di-hover, kartu terangkat, bercahaya, dan berkilau.
-- **Tombol kontrol = tombol menu P4**: shuffle/back/next/repeat memakai ikon tebal khas tema di dalam ubin; saat di-hover ubin berubah kuning, miring, dan menampilkan nama perintah (SHUFFLE, BACK, NEXT, REPEAT). Tombol play mendapat cincin putus-putus yang berputar.
-- **Panel utama = TV CRT**: konten tampil di dalam TV kuning (layar membulat dengan scanline, vignette, dan strip SMPTE). Bingkai atas menampilkan channel sesuai halaman (`CH 01 · HOME`, `CH 03 · LIKED SONGS`, `CH 04 · PLAYLIST`, …) dan lampu **ON AIR** saat lagu diputar. Layarnya bergaya CRT jadul: scanline tebal, pola fosfor RGB, sudut gelap seperti kaca cembung, pantulan kaca, kedip halus, pita terang yang bergulir, ledakan statis saat ganti channel, dan judul halaman dengan warna terpisah merah-biru. Di dagu TV ada dua kenop dial, lampu power (hijau saat musik diputar), dan logo P4G. Bisa dimatikan lewat avatar → Persona 4 → *TV frame*.
-- **Transisi ganti lagu**: banner kuning bergaris "NOW PLAYING" meluncur masuk setiap lagu berganti, mirip transisi pergantian hari di P4. Bisa dimatikan lewat avatar → Persona 4 → *Song transition*.
-- **Sidebar = menu P4**: item yang di-hover tersorot kuning dengan kursor ▶.
-- **Panel kanan transparan** sehingga wallpaper terlihat juga di sana.
-- **Efek TV menyala** (CRT flicker) setiap pindah halaman.
-- **Easter egg**: kalau cuaca hari itu *Rain* dan jam 00:00–00:59, statis TV Midnight Channel menyala.
-- Semua animasi mati kalau sistem diset *reduce motion*.
+**Main view as a CRT TV.** Content plays inside a yellow television: rounded screen with thick scanlines, an RGB phosphor mask, darkened bulged-glass corners, a glass reflection, subtle flicker, a rolling refresh band, a static burst when you change channel (page), and page titles with red/cyan colour bleed. The top bezel shows the channel for the current page (`CH 01 · HOME`, `CH 03 · LIKED SONGS`, `CH 04 · PLAYLIST`, …) and an **ON AIR** light while music plays. The chin has two dial knobs, a power LED (green while playing) and a P4G badge.
 
-## Struktur
+**Player bar as a P4 dialog box.** A thick yellow frame, the artist in a nameplate on the top edge (like the speaker's name), and the track title typed out as the line of dialogue.
 
-```
-Persona4/
-├── color.ini   # palet golden
-├── user.css    # styling
-├── theme.js    # kalender, ganti wallpaper, efek TV
-└── assets/     # wallpaper (disalin ke Spotify saat apply)
-install.sh      # install di Linux/macOS
-install.ps1     # install di Windows
-manifest.json   # data untuk Spicetify Marketplace
-preview.png     # gambar pratinjau
-```
+**Album art as an Arcana card.** Every track maps to a fixed Arcana (the 22 Major Arcana plus P4's Aeon and Jester). The card flips over on song change, like Shuffle Time. On hover it rises out of the box, glows and shines. Click it to open Now Playing.
 
-## Instalasi lewat Marketplace (semua OS)
+**Controls as P4 commands.** Shuffle, back, next and repeat use chunky custom icons in tiles. On hover a tile turns yellow, tilts, and shows its command name. Play/pause is a solid yellow tile.
 
-1. Install Spicetify dan Marketplace (lihat bagian Windows atau Arch di bawah).
-2. Buka Spotify → **Marketplace** di sidebar → tab **Themes** → cari **Persona 4 Golden** → **Install**.
+**And also:**
+- **P4 calendar** in the top bar: `12/10 THU · After School · ☀`. Saturday is blue and Sunday red. The weather is fixed for the day and changes with the date.
+- **Song transition**: a striped yellow "NOW PLAYING" banner slides in on every song change, like P4's day change.
+- **Sidebar as a P4 menu**: the hovered item lights up yellow with a ▶ cursor.
+- **Transparent side panels** show the wallpaper.
+- **Easter egg**: if the day's weather is *Rain* and it's between 00:00 and 00:59, the Midnight Channel static comes on.
+- All animation is off when the system asks for *reduced motion*.
 
-Wallpaper dan script tema dimuat dari GitHub Pages, jadi perlu internet.
+**Settings in Spotify.** Profile menu (your avatar) → **Persona 4**: pick a wallpaper, turn the **Background off**, or toggle the **Song transition** and the **TV frame**. Choices are saved.
 
-## Instalasi (Windows)
+## Install via Marketplace (any OS)
 
-1. Install **Spotify dari spotify.com** (bukan dari Microsoft Store, karena versi Store tidak bisa dipatch). Buka sekali, login, lalu tutup.
-2. Install Spicetify (sekalian Marketplace) lewat PowerShell biasa, **bukan** sebagai Administrator:
+1. Install Spicetify with Marketplace (see the Windows or Linux steps below).
+2. In Spotify, open **Marketplace** in the sidebar → **Themes** → search **Persona 4 Golden** → **Install**.
+
+The theme script and wallpapers load from GitHub Pages, so this needs an internet connection. Marketplace installs pick up theme updates the next time Spotify starts.
+
+## Install on Windows
+
+1. Install **Spotify from [spotify.com](https://www.spotify.com/download/)**. The Microsoft Store version cannot be patched. Open it once, log in, then close it.
+2. Install Spicetify (and Marketplace) from a normal PowerShell window, **not** as Administrator:
    ```powershell
    iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex
    ```
-   Saat ditanya apakah ingin memasang Marketplace, jawab **Y**.
-3. Install tema:
+   Answer **Y** when it offers to install Marketplace.
+3. Install the theme:
    ```powershell
    iwr -useb https://raw.githubusercontent.com/mfayaadh/spicetify-persona/main/install.ps1 | iex
    ```
-   Atau dari hasil clone: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
-4. Spotify akan restart dengan tema Persona 4. Kalau Spotify update, jalankan `spicetify backup apply`.
+   Or, from a clone: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
+4. Spotify restarts with the theme. After a Spotify update, run `spicetify backup apply`.
 
-## Instalasi (Arch Linux)
+## Install on Linux
 
-### 1. Install Spotify
+The steps use Arch Linux; other distributions differ only in how you install Spotify and Spicetify.
 
-Pilih **salah satu**. Disarankan versi AUR karena paling mudah dipatch Spicetify.
+1. **Install Spotify** (the AUR package is the easiest to patch) and give Spicetify write access:
+   ```bash
+   yay -S spotify
+   sudo chmod a+wr /opt/spotify
+   sudo chmod a+wr /opt/spotify/Apps -R
+   ```
+2. **Install Spicetify:**
+   ```bash
+   yay -S spicetify-cli
+   # or the official installer:
+   curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
+   ```
+3. **Run Spotify once**, log in, wait for Home, then close it. Then run `spicetify` once to create its config.
 
-```bash
-yay -S spotify
-```
+   For the **Flatpak** Spotify, point Spicetify at it:
+   ```bash
+   spicetify config spotify_path /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify/
+   spicetify config prefs_path ~/.var/app/com.spotify.Client/config/spotify/prefs
+   sudo chmod a+wr -R /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify
+   ```
+4. **Install the theme:**
+   ```bash
+   git clone https://github.com/mfayaadh/spicetify-persona
+   cd spicetify-persona
+   ./install.sh
+   ```
+   Or by hand:
+   ```bash
+   cp -r Persona4 ~/.config/spicetify/Themes/
+   spicetify config current_theme Persona4 color_scheme golden
+   spicetify config inject_css 1 replace_colors 1 overwrite_assets 1 inject_theme_js 1
+   spicetify backup apply
+   ```
 
-Lalu beri izin tulis ke folder Spotify (wajib supaya Spicetify bisa memodifikasinya):
+### Performance on Linux
 
-```bash
-sudo chmod a+wr /opt/spotify
-sudo chmod a+wr /opt/spotify/Apps -R
-```
-
-> Kalau pakai **Flatpak** (`flatpak install flathub com.spotify.Client`), atur path-nya di langkah 3.
-
-### 2. Install Spicetify
-
-```bash
-yay -S spicetify-cli
-```
-
-atau pakai installer resmi:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
-```
-
-(Installer resmi menaruh binary di `~/.spicetify`; buka terminal baru atau `source ~/.zshrc` supaya perintah `spicetify` dikenali.)
-
-### 3. Jalankan Spotify sekali, login, lalu tutup
-
-Spicetify butuh file `prefs` yang dibuat Spotify saat pertama kali login.
-
-```bash
-spotify    # login, tunggu sampai halaman Home muncul, lalu tutup
-spicetify  # membuat config awal (~/.config/spicetify/config-xpui.ini)
-```
-
-**Khusus Flatpak**, arahkan Spicetify ke lokasi Flatpak:
-
-```bash
-spicetify config spotify_path /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify/
-spicetify config prefs_path ~/.var/app/com.spotify.Client/config/spotify/prefs
-sudo chmod a+wr -R /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify
-```
-
-### 4. Install tema
-
-Otomatis:
-
-```bash
-cd ~/Projects/spicetify-persona
-chmod +x install.sh
-./install.sh
-```
-
-Manual (isinya sama dengan script):
-
-```bash
-cp -r ~/Projects/spicetify-persona/Persona4 ~/.config/spicetify/Themes/
-spicetify config current_theme Persona4 color_scheme golden
-spicetify config inject_css 1 replace_colors 1 overwrite_assets 1 inject_theme_js 1
-spicetify backup apply      # untuk pertama kali
-```
-
-Spotify akan restart otomatis dengan tema baru.
-
-### 5. Ganti wallpaper (langsung dari Spotify)
-
-- **Klik kalender P4** di kanan atas: Inaba → Rainy Night → Midnight Channel → Inaba.
-- **Menu profil**: klik avatar → **Persona 4** → pilih wallpaper, **Background off** untuk mematikannya, **Song transition** untuk banner ganti lagu, atau **TV frame** untuk bingkai TV di panel utama.
-
-Pilihan tersimpan otomatis. Untuk mengganti gambar, timpa file di `Persona4/assets/` dengan nama yang sama lalu jalankan `./install.sh` lagi.
-
-### 6. Edit tema dengan live reload (opsional)
-
-```bash
-spicetify watch -s
-```
-
-Setiap kali `user.css` atau `color.ini` di `~/.config/spicetify/Themes/Persona4` disimpan, tampilan langsung ikut berubah.
-
-## Performa (penting di Linux)
-
-Spotify dari AUR bisa jatuh ke *software rendering* (tanpa GPU) di bawah XWayland, sehingga terasa lag. Cek dan aktifkan GPU dengan file `~/.config/spotify-flags.conf` (dibaca oleh `/usr/bin/spotify`):
+Spotify can fall back to software rendering (no GPU) under XWayland, which makes it laggy with or without a theme. Enable the GPU in `~/.config/spotify-flags.conf` (read by the AUR package's `/usr/bin/spotify` launcher):
 
 ```
 --ignore-gpu-blocklist
 --enable-gpu-rasterization
 ```
 
-Jangan tambahkan `--ozone-platform=wayland`: dengan flag itu halaman Spotify hang kosong.
+Do not add `--ozone-platform=wayland`: with it, the Spotify page hangs blank.
 
-## Setelah Spotify update
+## Customising
 
-Update Spotify menimpa patch Spicetify. Jalankan:
+- **Your own wallpapers:** replace the files in `Persona4/assets/` (keep the names) and run the installer again.
+- **Live editing:** `spicetify watch -s` reloads Spotify whenever `user.css` or `color.ini` in your Spicetify `Themes/Persona4` folder changes.
+
+## After a Spotify update
+
+Spotify updates remove the Spicetify patch. Run:
 
 ```bash
 spicetify backup apply
 ```
 
-Kalau muncul error versi: `spicetify update` dulu, lalu `spicetify backup apply`.
+If it reports a version error, run `spicetify update` first.
 
-## Uninstall / kembali ke tampilan asli
+## Uninstall
 
 ```bash
 spicetify restore
@@ -190,11 +138,30 @@ spicetify restore
 
 ## Troubleshooting
 
-| Masalah | Solusi |
+| Problem | Fix |
 | --- | --- |
-| `permission denied` saat apply | Ulangi perintah `chmod` di langkah 1 |
-| Tema tidak berubah | Pastikan `current_theme = Persona4` di `spicetify config`, lalu `spicetify apply` |
-| Kalender tidak muncul | `spicetify config inject_theme_js 1` lalu `spicetify apply` |
-| Font judul jadi font biasa | Font diambil dari Google Fonts; butuh internet saat Spotify dibuka |
-| Layar hitam / Spotify crash | `spicetify restore`, lalu `spicetify backup apply` |
-| Scanline terlalu tebal | Turunkan `opacity: 0.55` di blok `body::after` pada `user.css` |
+| `permission denied` on apply (Linux) | Repeat the `chmod` commands from step 1 |
+| Theme doesn't change | Check `current_theme = Persona4` in `spicetify config`, then `spicetify apply` |
+| No calendar, Arcana card or TV labels | `spicetify config inject_theme_js 1`, then `spicetify apply` |
+| Headings use the default font | Fonts load from Google Fonts; Spotify needs internet at start-up |
+| Black screen or Spotify crashes | `spicetify restore`, then `spicetify backup apply` |
+| TV scanlines too strong | Lower `0.26` in the `repeating-linear-gradient` of `.main-view-container::after` in `user.css` |
+| Laggy on Linux | See **Performance on Linux** |
+
+## Repository layout
+
+```
+Persona4/
+├── color.ini    # golden palette
+├── user.css     # styling
+├── theme.js     # calendar, wallpapers, TV, dialog box, Arcana card
+└── assets/      # wallpapers (copied into Spotify on apply)
+install.sh       # Linux / macOS installer
+install.ps1      # Windows installer
+manifest.json    # Spicetify Marketplace entry
+preview.png      # preview image
+```
+
+## Credits
+
+Persona 4 and Persona 4 Golden are © ATLUS / SEGA. This is an unofficial fan theme with no affiliation. Wallpapers are original AI-generated artwork.
