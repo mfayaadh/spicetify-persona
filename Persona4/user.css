@@ -1078,6 +1078,11 @@ body.p4-tv .main-globalNav-historyButtonsContainer {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+/* Spicetify puts Marketplace next to the history buttons. */
+body.p4-tv .main-globalNav-historyButtonsContainer .custom-navlink:is([aria-label="Marketplace"], [aria-label="Маркетплейс"]) {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
 body.p4-tv .main-globalNav-searchContainer > button {
   display: none !important;
 }
