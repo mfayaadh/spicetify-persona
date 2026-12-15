@@ -26,6 +26,8 @@ Spicetify must be installed first; see the full guides below.
 | Rainy Night (rainy street, glowing yellow TV) | `assets/p4-bg-rain.jpg` |
 | Midnight Channel (TVs floating in yellow fog, plus TV static) | `assets/p4-bg-midnight.jpg` |
 
+**In-game Inaba.** 45 stills from Persona 4 Golden and Persona 4 Revival, HUD removed and colour-graded to the theme's yellow and black: Yasogami High, the Central Shopping District, Samegawa, Tatsuhime Shrine, Junes, the Dojima house, Amagi Inn, Okina City, the TV World entrance and more. Pick one from the profile menu → **Persona 4**, grouped by area and tagged Golden or Revival. They live in `assets/inaba/`; sources are listed in `assets/inaba/SOURCES.md` and the grade is `tools/grade-inaba.sh`. The calendar cycles only the three wallpapers above.
+
 **Main view as a CRT TV.** Content plays inside a yellow television: rounded screen with thick scanlines, an RGB phosphor mask, darkened bulged-glass corners, a glass reflection, subtle flicker, a rolling refresh band, a static burst when you change channel (page), and page titles with red/cyan colour bleed. The top bezel shows the channel for the current page (`CH 01 · HOME`, `CH 03 · LIKED SONGS`, `CH 04 · PLAYLIST`, …) and an **ON AIR** light while music plays. The chin has two dial knobs, a power LED (green while playing), the **back / forward / home** buttons (the top-bar ones hide while the TV is on) and a P4G badge. The **expanded Now Playing view** (big lyrics and track art) plays on the same kind of TV, as `CH 00 · NOW PLAYING`, with its own BACK (close) and HOME buttons. On free accounts, Spotify's banner ad under the page becomes part of the screen, like a commercial break.
 
 **Player bar as a P4 dialog box.** A thick yellow frame, the artist in a nameplate on the top edge (like the speaker's name), and the track title typed out as the line of dialogue.
@@ -156,6 +158,8 @@ Persona4/
 ├── user.css     # styling
 ├── theme.js     # calendar, wallpapers, TV, dialog box, Arcana card
 └── assets/      # wallpapers (copied into Spotify on apply)
+    └── inaba/   # in-game stills + SOURCES.md
+tools/grade-inaba.sh  # colour grade for the in-game stills
 install.sh       # Linux / macOS installer
 install.ps1      # Windows installer
 manifest.json    # Spicetify Marketplace entry
@@ -164,4 +168,4 @@ preview.png      # preview image
 
 ## Credits
 
-Persona 4 and Persona 4 Golden are © ATLUS / SEGA. This is an unofficial fan theme with no affiliation. Wallpapers are original AI-generated artwork.
+Persona 4 and Persona 4 Golden are © ATLUS / SEGA. This is an unofficial fan theme with no affiliation. The three calendar wallpapers (Inaba After School, Rainy Night, Midnight Channel) are original AI-generated artwork. The in-game Inaba wallpapers are screenshots from Persona 4 Golden and Persona 4 Revival, © ATLUS / SEGA, used for this non-commercial fan theme; rights holders who want them removed can open an issue.

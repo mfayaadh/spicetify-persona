@@ -31,15 +31,82 @@
     for (const k of ["inaba", "rain", "midnight"]) {
       root.setProperty(`--p4-img-${k}`, `url("${REMOTE_ASSETS}p4-bg-${k}.jpg")`);
     }
+    // in-game stills live in assets/inaba/<key>.jpg
+    for (const { key } of Object.values(INABA_WALLPAPERS).flat()) {
+      root.setProperty(`--p4-img-${key}`, `url("${REMOTE_ASSETS}inaba/${key}.jpg")`);
+    }
   };
   probe.src = "p4-bg-inaba.jpg";
 
   // ---------- Wallpapers (files in assets/, tuning in user.css) ----------
-  const WALLPAPERS = [
+  const CALENDAR_WALLPAPERS = [
     { key: "inaba", label: "Inaba After School" },
     { key: "rain", label: "Rainy Night" },
     { key: "midnight", label: "Midnight Channel" },
   ];
+  // In-game stills are bundled with the local theme under assets/inaba/.
+  // Shared locations keep their existing Revival keys for saved selections.
+  const INABA_WALLPAPERS = {
+    "Yasogami High": [
+      { key: "yasogami-gate", label: "Yasogami High · Gate" },
+      { key: "yasogami-classroom-golden", label: "Yasogami High · Classroom" },
+      { key: "yasogami-classroom", label: "Yasogami High · Classroom", game: "Revival" },
+      { key: "yasogami-hallway", label: "Yasogami High · Hallway" },
+      { key: "yasogami-rooftop-golden", label: "Yasogami High · Rooftop" },
+      { key: "yasogami-rooftop", label: "Yasogami High · Rooftop", game: "Revival" },
+    ],
+    "Shopping District": [
+      { key: "shopping-district-south", label: "Central Shopping District · South" },
+      { key: "shopping-district", label: "Central Shopping District · Street View", game: "Revival" },
+      { key: "shopping-district-overcast", label: "Central Shopping District · Overcast", game: "Revival" },
+      { key: "shopping-district-north", label: "Central Shopping District · North" },
+      { key: "moel-gas-station", label: "Moel Gas Station" },
+      { key: "shiroku-marukyu", label: "Shiroku Store & Marukyu Tofu" },
+      { key: "daidara-metalworks", label: "Daidara Metalworks" },
+      { key: "aiya-golden", label: "Chinese Diner Aiya" },
+      { key: "aiya", label: "Chinese Diner Aiya", game: "Revival" },
+      { key: "konishi-liquors-golden", label: "Konishi Liquors" },
+      { key: "konishi-liquors", label: "Konishi Liquors", game: "Revival" },
+      { key: "tatsumi-textiles", label: "Tatsumi Textiles" },
+      { key: "tatsuhime-shrine-golden", label: "Tatsuhime Shrine" },
+      { key: "tatsuhime-shrine", label: "Tatsuhime Shrine", game: "Revival" },
+      { key: "tatsuhime-torii", label: "Tatsuhime Shrine · Approach", game: "Revival" },
+      { key: "tatsuhime-festival", label: "Tatsuhime Shrine · Summer Festival" },
+    ],
+    "Samegawa & Residential": [
+      { key: "samegawa-floodplain-golden", label: "Samegawa Flood Plain · Upper Path" },
+      { key: "samegawa-floodplain", label: "Samegawa Flood Plain", game: "Revival" },
+      { key: "samegawa-riverbank", label: "Samegawa Riverbank · Daytime" },
+      { key: "samegawa-rain-golden", label: "Samegawa Riverbank · Rain" },
+      { key: "samegawa-rain", label: "Samegawa Riverbank · Rain", game: "Revival" },
+      { key: "inaba-gazebo", label: "Inaba · Gazebo" },
+      { key: "dojima-residence", label: "Dojima Residence · Exterior" },
+      { key: "dojima-dining-room", label: "Dojima Residence · Dining Room" },
+    ],
+    "Around Inaba": [
+      { key: "yasoinaba-station", label: "Yasoinaba Station" },
+      { key: "inaba-hospital", label: "Inaba Municipal Hospital · Lobby" },
+      { key: "inaba-police", label: "Inaba Police Department · Hallway" },
+      { key: "inaba-daycare", label: "Hill Overlooking Town · Daycare" },
+      { key: "amagi-inn", label: "Amagi Inn · Tatami Room" },
+      { key: "amagi-inn-lobby", label: "Amagi Inn · Lobby" },
+      { key: "okina-city-golden", label: "Okina City · Station Plaza" },
+      { key: "okina-city", label: "Okina City", game: "Revival" },
+      { key: "chagall-cafe", label: "Okina City · Chagall Café" },
+      { key: "shichiri-coast", label: "Road to Shichiri Beach" },
+    ],
+    "Junes & TV World": [
+      { key: "junes-exterior", label: "Junes · Rooftop Storefront" },
+      { key: "junes-food-court", label: "Junes · Food Court" },
+      { key: "junes-electronics", label: "Junes · Electronics Floor" },
+      { key: "tv-world-entrance-golden", label: "TV World · Entrance" },
+      { key: "tv-world-entrance", label: "TV World · Entrance", game: "Revival" },
+    ],
+  };
+  const inabaWallpapers = Object.values(INABA_WALLPAPERS).flat().map(({ key, label, game = "Golden" }) => ({
+    key, label: `${label} (${game})`, game,
+  }));
+  const WALLPAPERS = [...CALENDAR_WALLPAPERS, ...inabaWallpapers];
   const WALL_KEY = "persona4:wallpaper";
   const TV_KEY = "persona4:tv";
   let tvOn = true;
@@ -69,16 +136,16 @@
     if (menuItems.__off) menuItems.__off.setState(!bgOn);
   }
 
-  function setWallpaper(key, showNote) {
+  function setWallpaper(key, showNote, enabled = true) {
     const body = document.body.classList;
     WALLPAPERS.forEach((w) => body.remove(`p4-wall-${w.key}`));
     body.add(`p4-wall-${key}`);
-    body.add("p4-bg");
+    body.toggle("p4-bg", enabled);
     wall = key;
-    bgOn = true;
+    bgOn = enabled;
     try {
       localStorage.setItem(WALL_KEY, key);
-      localStorage.setItem(BG_KEY, "on");
+      localStorage.setItem(BG_KEY, bgOn ? "on" : "off");
     } catch (_) {}
     refreshMenu();
     if (showNote) notify(`Background — ${WALLPAPERS.find((w) => w.key === key).label}`);
@@ -101,23 +168,17 @@
   function nextWallpaper() {
     const cur = currentWallpaper();
     if (!document.body.classList.contains("p4-bg")) return setWallpaper(cur, true);
-    const i = WALLPAPERS.findIndex((w) => w.key === cur);
-    setWallpaper(WALLPAPERS[(i + 1) % WALLPAPERS.length].key, true);
+    const i = CALENDAR_WALLPAPERS.findIndex((w) => w.key === cur);
+    setWallpaper(CALENDAR_WALLPAPERS[(i + 1) % CALENDAR_WALLPAPERS.length].key, true);
   }
 
-  setWallpaper(wall, false);
-  if (!bgOn) {
-    document.body.classList.remove("p4-bg");
-    bgOn = false;
-  }
+  setWallpaper(wall, false, bgOn);
 
   // Profile menu (avatar, top right) > Persona 4 > wallpapers / Background off
   if (Spicetify.Menu && Spicetify.Menu.SubMenu) {
-    const items = WALLPAPERS.map((w) => {
-      const item = new Spicetify.Menu.Item(w.label, false, () => setWallpaper(w.key, true));
-      menuItems[w.key] = item;
-      return item;
-    });
+    for (const { key, label } of WALLPAPERS) {
+      menuItems[key] = new Spicetify.Menu.Item(label, false, () => setWallpaper(key, true));
+    }
     menuItems.__off = new Spicetify.Menu.Item("Background off", false, setBackgroundOff);
     menuItems.__tr = new Spicetify.Menu.Item("Song transition", trOn, () => {
       trOn = !trOn;
@@ -132,6 +193,18 @@
       menuItems.__tv.setState(tvOn);
       notify(`TV frame ${tvOn ? "ON" : "OFF"}`);
     });
+    const items = CALENDAR_WALLPAPERS.map(({ key }) => menuItems[key]);
+    if (Spicetify.ContextMenuV2) {
+      const areas = Object.entries(INABA_WALLPAPERS).map(([area, wallpapers]) =>
+        new Spicetify.Menu.SubMenu(area, wallpapers.map(({ key }) => menuItems[key])));
+      items.push(new Spicetify.Menu.SubMenu("Inaba (in-game)", areas));
+    } else {
+      // Older menu wrappers support a single submenu level.
+      for (const edition of ["Golden", "Revival"]) {
+        const scenes = inabaWallpapers.filter(({ game }) => game === edition).map(({ key }) => menuItems[key]);
+        new Spicetify.Menu.SubMenu(`Inaba (${edition})`, scenes).register();
+      }
+    }
     new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off, menuItems.__tr, menuItems.__tv]).register();
     refreshMenu();
   }

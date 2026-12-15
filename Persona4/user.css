@@ -3,8 +3,8 @@
 /* ==========================================================================
    PERSONA 4 — Spicetify Theme
    P4 Golden style: rounded boxes, thick borders, symmetric, classic TV menu.
-   Clicking the calendar (theme.js) only swaps the wallpaper:
-     body.p4-wall-inaba | body.p4-wall-rain | body.p4-wall-midnight
+   Clicking the calendar (theme.js) cycles Inaba, Rainy Night and Midnight Channel.
+   Additional Inaba wallpapers are available in the Persona 4 profile menu.
    ========================================================================== */
 
 :root {
@@ -77,6 +77,53 @@ body.p4-bg.p4-wall-midnight .Root__main-view {
 body.p4-wall-inaba    { --p4-bg-image: var(--p4-img-inaba, url("p4-bg-inaba.jpg"));       --p4-bg-dim: 0.55; }
 body.p4-wall-rain     { --p4-bg-image: var(--p4-img-rain, url("p4-bg-rain.jpg"));         --p4-bg-dim: 0.15; --p4-panel-alpha: 0.76; }
 body.p4-wall-midnight { --p4-bg-image: var(--p4-img-midnight, url("p4-bg-midnight.jpg")); --p4-bg-dim: 0.4; }
+
+/* In-game stills use the local xpui/inaba/ directory. */
+body.p4-wall-yasogami-gate { --p4-bg-image: var(--p4-img-yasogami-gate, url("inaba/yasogami-gate.jpg")); --p4-bg-dim: 0.32; }
+body.p4-wall-yasogami-classroom-golden { --p4-bg-image: var(--p4-img-yasogami-classroom-golden, url("inaba/yasogami-classroom-golden.jpg")); --p4-bg-dim: 0.31; }
+body.p4-wall-yasogami-classroom { --p4-bg-image: var(--p4-img-yasogami-classroom, url("inaba/yasogami-classroom.jpg")); --p4-bg-dim: 0.52; }
+body.p4-wall-yasogami-hallway { --p4-bg-image: var(--p4-img-yasogami-hallway, url("inaba/yasogami-hallway.jpg")); --p4-bg-dim: 0.14; }
+body.p4-wall-yasogami-rooftop-golden { --p4-bg-image: var(--p4-img-yasogami-rooftop-golden, url("inaba/yasogami-rooftop-golden.jpg")); --p4-bg-dim: 0.40; }
+body.p4-wall-yasogami-rooftop { --p4-bg-image: var(--p4-img-yasogami-rooftop, url("inaba/yasogami-rooftop.jpg")); --p4-bg-dim: 0.44; }
+body.p4-wall-shopping-district-south { --p4-bg-image: var(--p4-img-shopping-district-south, url("inaba/shopping-district-south.jpg")); --p4-bg-dim: 0.36; }
+body.p4-wall-shopping-district { --p4-bg-image: var(--p4-img-shopping-district, url("inaba/shopping-district.jpg")); --p4-bg-dim: 0.46; }
+body.p4-wall-shopping-district-overcast { --p4-bg-image: var(--p4-img-shopping-district-overcast, url("inaba/shopping-district-overcast.jpg")); --p4-bg-dim: 0.32; }
+body.p4-wall-shopping-district-north { --p4-bg-image: var(--p4-img-shopping-district-north, url("inaba/shopping-district-north.jpg")); --p4-bg-dim: 0.44; }
+body.p4-wall-moel-gas-station { --p4-bg-image: var(--p4-img-moel-gas-station, url("inaba/moel-gas-station.jpg")); --p4-bg-dim: 0.32; }
+body.p4-wall-shiroku-marukyu { --p4-bg-image: var(--p4-img-shiroku-marukyu, url("inaba/shiroku-marukyu.jpg")); --p4-bg-dim: 0.38; }
+body.p4-wall-daidara-metalworks { --p4-bg-image: var(--p4-img-daidara-metalworks, url("inaba/daidara-metalworks.jpg")); --p4-bg-dim: 0.26; }
+body.p4-wall-aiya-golden { --p4-bg-image: var(--p4-img-aiya-golden, url("inaba/aiya-golden.jpg")); --p4-bg-dim: 0.39; }
+body.p4-wall-aiya { --p4-bg-image: var(--p4-img-aiya, url("inaba/aiya.jpg")); --p4-bg-dim: 0.32; }
+body.p4-wall-konishi-liquors-golden { --p4-bg-image: var(--p4-img-konishi-liquors-golden, url("inaba/konishi-liquors-golden.jpg")); --p4-bg-dim: 0.37; }
+body.p4-wall-konishi-liquors { --p4-bg-image: var(--p4-img-konishi-liquors, url("inaba/konishi-liquors.jpg")); --p4-bg-dim: 0.38; }
+body.p4-wall-tatsumi-textiles { --p4-bg-image: var(--p4-img-tatsumi-textiles, url("inaba/tatsumi-textiles.jpg")); --p4-bg-dim: 0.38; }
+body.p4-wall-tatsuhime-shrine-golden { --p4-bg-image: var(--p4-img-tatsuhime-shrine-golden, url("inaba/tatsuhime-shrine-golden.jpg")); --p4-bg-dim: 0.36; }
+body.p4-wall-tatsuhime-shrine { --p4-bg-image: var(--p4-img-tatsuhime-shrine, url("inaba/tatsuhime-shrine.jpg")); --p4-bg-dim: 0.34; }
+body.p4-wall-tatsuhime-torii { --p4-bg-image: var(--p4-img-tatsuhime-torii, url("inaba/tatsuhime-torii.jpg")); --p4-bg-dim: 0.38; }
+body.p4-wall-tatsuhime-festival { --p4-bg-image: var(--p4-img-tatsuhime-festival, url("inaba/tatsuhime-festival.jpg")); --p4-bg-dim: 0.39; }
+body.p4-wall-samegawa-floodplain-golden { --p4-bg-image: var(--p4-img-samegawa-floodplain-golden, url("inaba/samegawa-floodplain-golden.jpg")); --p4-bg-dim: 0.34; }
+body.p4-wall-samegawa-floodplain { --p4-bg-image: var(--p4-img-samegawa-floodplain, url("inaba/samegawa-floodplain.jpg")); --p4-bg-dim: 0.50; }
+body.p4-wall-samegawa-riverbank { --p4-bg-image: var(--p4-img-samegawa-riverbank, url("inaba/samegawa-riverbank.jpg")); --p4-bg-dim: 0.39; }
+body.p4-wall-samegawa-rain-golden { --p4-bg-image: var(--p4-img-samegawa-rain-golden, url("inaba/samegawa-rain-golden.jpg")); --p4-bg-dim: 0.38; }
+body.p4-wall-samegawa-rain { --p4-bg-image: var(--p4-img-samegawa-rain, url("inaba/samegawa-rain.jpg")); --p4-bg-dim: 0.32; }
+body.p4-wall-inaba-gazebo { --p4-bg-image: var(--p4-img-inaba-gazebo, url("inaba/inaba-gazebo.jpg")); --p4-bg-dim: 0.45; }
+body.p4-wall-dojima-residence { --p4-bg-image: var(--p4-img-dojima-residence, url("inaba/dojima-residence.jpg")); --p4-bg-dim: 0.29; }
+body.p4-wall-dojima-dining-room { --p4-bg-image: var(--p4-img-dojima-dining-room, url("inaba/dojima-dining-room.jpg")); --p4-bg-dim: 0.23; }
+body.p4-wall-yasoinaba-station { --p4-bg-image: var(--p4-img-yasoinaba-station, url("inaba/yasoinaba-station.jpg")); --p4-bg-dim: 0.37; }
+body.p4-wall-inaba-hospital { --p4-bg-image: var(--p4-img-inaba-hospital, url("inaba/inaba-hospital.jpg")); --p4-bg-dim: 0.39; }
+body.p4-wall-inaba-police { --p4-bg-image: var(--p4-img-inaba-police, url("inaba/inaba-police.jpg")); --p4-bg-dim: 0.34; }
+body.p4-wall-inaba-daycare { --p4-bg-image: var(--p4-img-inaba-daycare, url("inaba/inaba-daycare.jpg")); --p4-bg-dim: 0.38; }
+body.p4-wall-amagi-inn { --p4-bg-image: var(--p4-img-amagi-inn, url("inaba/amagi-inn.jpg")); --p4-bg-dim: 0.40; }
+body.p4-wall-amagi-inn-lobby { --p4-bg-image: var(--p4-img-amagi-inn-lobby, url("inaba/amagi-inn-lobby.jpg")); --p4-bg-dim: 0.34; }
+body.p4-wall-okina-city-golden { --p4-bg-image: var(--p4-img-okina-city-golden, url("inaba/okina-city-golden.jpg")); --p4-bg-dim: 0.43; }
+body.p4-wall-okina-city { --p4-bg-image: var(--p4-img-okina-city, url("inaba/okina-city.jpg")); --p4-bg-dim: 0.52; }
+body.p4-wall-chagall-cafe { --p4-bg-image: var(--p4-img-chagall-cafe, url("inaba/chagall-cafe.jpg")); --p4-bg-dim: 0.44; }
+body.p4-wall-shichiri-coast { --p4-bg-image: var(--p4-img-shichiri-coast, url("inaba/shichiri-coast.jpg")); --p4-bg-dim: 0.51; }
+body.p4-wall-junes-exterior { --p4-bg-image: var(--p4-img-junes-exterior, url("inaba/junes-exterior.jpg")); --p4-bg-dim: 0.39; }
+body.p4-wall-junes-food-court { --p4-bg-image: var(--p4-img-junes-food-court, url("inaba/junes-food-court.jpg")); --p4-bg-dim: 0.44; }
+body.p4-wall-junes-electronics { --p4-bg-image: var(--p4-img-junes-electronics, url("inaba/junes-electronics.jpg")); --p4-bg-dim: 0.37; }
+body.p4-wall-tv-world-entrance-golden { --p4-bg-image: var(--p4-img-tv-world-entrance-golden, url("inaba/tv-world-entrance-golden.jpg")); --p4-bg-dim: 0.46; }
+body.p4-wall-tv-world-entrance { --p4-bg-image: var(--p4-img-tv-world-entrance, url("inaba/tv-world-entrance.jpg")); --p4-bg-dim: 0.38; }
 
 body.p4-bg .Root__top-container {
   background:

@@ -16,6 +16,10 @@ Gaya tema selalu Golden. Yang bisa diganti hanya wallpaper-nya:
 | Rainy Night (jalan malam hujan, TV kuning) | `assets/p4-bg-rain.jpg` |
 | Midnight Channel (TV melayang di kabut, plus statis TV) | `assets/p4-bg-midnight.jpg` |
 
+**Inaba dari game.** 45 tangkapan layar Persona 4 Golden dan Persona 4 Revival, tanpa HUD dan diberi grade warna kuning-hitam sesuai tema: Yasogami High, Central Shopping District, Samegawa, Tatsuhime Shrine, Junes, rumah Dojima, Amagi Inn, Okina City, pintu masuk TV World, dan lainnya. Pilih lewat avatar → **Persona 4**, dikelompokkan per area dengan label Golden atau Revival. File-nya ada di `assets/inaba/`, sumbernya di `assets/inaba/SOURCES.md`, dan grade warnanya di `tools/grade-inaba.sh`. Klik kalender hanya berganti di antara tiga wallpaper di atas.
+
+Tiga wallpaper kalender adalah karya orisinal hasil AI. Wallpaper dari game adalah © ATLUS / SEGA, dipakai untuk tema penggemar non-komersial ini.
+
 Fitur dari `theme.js`:
 - **Kalender P4** di kanan atas top bar Spotify: `12/10 THU · After School · ☀`. Sabtu berwarna biru, Minggu merah. Cuacanya tetap sepanjang hari dan berganti tiap tanggal. **Klik kalender untuk mengganti wallpaper.**
 - **Player bar = kotak dialog P4**: bingkai kuning tebal, label nama artis di tepi atas (seperti nama pembicara), judul lagu sebagai teks dialog dengan efek mengetik, dan cover album sebagai **kartu Arcana** di kanan (klik = buka Now Playing). Setiap lagu mendapat Arcana tetap (22 Arcana mayor + Aeon dan Jester khas P4), dan kartunya berputar setiap ganti lagu seperti Shuffle Time. Saat di-hover, kartu terangkat, bercahaya, dan berkilau.
@@ -36,6 +40,8 @@ Persona4/
 ├── user.css    # styling
 ├── theme.js    # kalender, ganti wallpaper, efek TV
 └── assets/     # wallpaper (disalin ke Spotify saat apply)
+    └── inaba/  # tangkapan layar dari game + SOURCES.md
+tools/grade-inaba.sh  # grade warna untuk tangkapan layar game
 install.sh      # install di Linux/macOS
 install.ps1     # install di Windows
 manifest.json   # data untuk Spicetify Marketplace
