@@ -56,6 +56,8 @@ preview.png     # gambar pratinjau
 
 Setiap rilis, naikkan `THEME_VERSION` di `Persona4/theme.js` dan tambahkan entri di bagian teratas `CHANGELOG`. Tulis nomor versi yang sama, tanggal rilis (`YYYY-MM-DD`), dan dua hingga lima poin singkat dalam bahasa Inggris yang mudah dipahami. Pertahankan urutan entri dari yang terbaru. Setelah tema diperbarui, pengguna akan melihat hingga tiga catatan rilis yang belum dibaca.
 
+Setelah push ke `main`, jalankan `tools/purge-cdn.sh`. Marketplace memuat `user.css` lewat jsDelivr yang menyimpan cache `main` hingga 12 jam, sedangkan `theme.js` diambil dari GitHub Pages dan ter-update dalam hitungan menit. Tanpa purge, pengguna Marketplace mendapat script baru dengan CSS lama.
+
 ## Instalasi lewat Marketplace (semua OS)
 
 1. Install Spicetify dan Marketplace (lihat bagian Windows atau Arch di bawah).

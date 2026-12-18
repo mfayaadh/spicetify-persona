@@ -174,6 +174,8 @@ preview.png      # preview image
 
 For every release, bump `THEME_VERSION` in `Persona4/theme.js` and add a `CHANGELOG` entry at the top with the same version, the release date (`YYYY-MM-DD`), and two to five plain-English bullets. Keep older entries in newest-first order. The theme shows up to three unread releases after an update.
 
+After pushing to `main`, run `tools/purge-cdn.sh`. Marketplace loads `user.css` through jsDelivr, which caches `main` for up to 12 hours, while `theme.js` comes from GitHub Pages and updates within minutes. Without the purge, Marketplace users get the new script with the old styles.
+
 ## Feedback & support
 
 Found a bug, have an idea, or need help setting it up? Email **[mfayaadhh@gmail.com](mailto:mfayaadhh@gmail.com)** or [open an issue](https://github.com/mfayaadh/spicetify-persona/issues). Screenshots help a lot.
