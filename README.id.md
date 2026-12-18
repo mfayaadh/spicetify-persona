@@ -4,11 +4,15 @@
 
 ![Pratinjau tema Persona 4 Golden](preview.png)
 
+> 📖 **[Cara memakai tema](docs/GUIDE.id.md)**: album colors, wallpaper, pengaturan, lengkap dengan screenshot.
+>
+> 💬 Pertanyaan atau masukan: **[mfayaadhh@gmail.com](mailto:mfayaadhh@gmail.com)** · ☕ Dukung tema ini: **[sociabuzz.com/jimbit](https://sociabuzz.com/jimbit)**
+
 Tema Spotify (Spicetify) bergaya **Persona 4 Golden**: kuning-hitam, kotak bersudut membulat dengan garis tepi tebal, scanline CRT, color bar SMPTE, wallpaper bertema P4, dan kalender khas P4 (tanggal, hari, waktu, cuaca).
 
 ## Wallpaper
 
-Gaya tema selalu Golden. Yang bisa diganti hanya wallpaper-nya:
+Klik kalender P4 untuk berganti di antara tiga wallpaper berikut.
 
 | Wallpaper | File |
 | --- | --- |
@@ -47,6 +51,10 @@ install.ps1     # install di Windows
 manifest.json   # data untuk Spicetify Marketplace
 preview.png     # gambar pratinjau
 ```
+
+## Merilis pembaruan
+
+Setiap rilis, naikkan `THEME_VERSION` di `Persona4/theme.js` dan tambahkan entri di bagian teratas `CHANGELOG`. Tulis nomor versi yang sama, tanggal rilis (`YYYY-MM-DD`), dan dua hingga lima poin singkat dalam bahasa Inggris yang mudah dipahami. Pertahankan urutan entri dari yang terbaru. Setelah tema diperbarui, pengguna akan melihat hingga tiga catatan rilis yang belum dibaca.
 
 ## Instalasi lewat Marketplace (semua OS)
 
@@ -145,7 +153,9 @@ Spotify akan restart otomatis dengan tema baru.
 ### 5. Ganti wallpaper (langsung dari Spotify)
 
 - **Klik kalender P4** di kanan atas: Inaba → Rainy Night → Midnight Channel → Inaba.
-- **Menu profil**: klik avatar → **Persona 4** → pilih wallpaper, **Background off** untuk mematikannya, **Song transition** untuk banner ganti lagu, atau **TV frame** untuk bingkai TV di panel utama.
+- **Menu profil**: klik avatar → **Persona 4** untuk memilih wallpaper atau mengatur **Background off**, **Song transition**, dan **TV frame**.
+- **Album colors** mengikuti warna sampul lagu yang sedang diputar. Secara bawaan, aksen tetap kuning keemasan meski skema warna Spicetify tidak dimuat.
+- **What's new** membuka kembali catatan rilis tema.
 
 Pilihan tersimpan otomatis. Untuk mengganti gambar, timpa file di `Persona4/assets/` dengan nama yang sama lalu jalankan `./install.sh` lagi.
 
@@ -195,3 +205,9 @@ spicetify restore
 | Layar hitam / Spotify crash | `spicetify restore`, lalu `spicetify backup apply` |
 | Scanline di TV terlalu tebal | Turunkan angka `0.26` pada `repeating-linear-gradient` di blok `.main-view-container::after` (`user.css`) |
 | Lag / patah-patah di Linux | Lihat bagian **Performa** (aktifkan GPU) |
+
+## Masukan & dukungan
+
+Menemukan bug, punya ide, atau butuh bantuan instalasi? Kirim email ke **[mfayaadhh@gmail.com](mailto:mfayaadhh@gmail.com)** atau [buka issue](https://github.com/mfayaadh/spicetify-persona/issues). Sertakan screenshot kalau bisa.
+
+Kalau kamu suka tema ini dan ingin mendukung pengembangannya: **[sociabuzz.com/jimbit](https://sociabuzz.com/jimbit)** ☕

@@ -4,6 +4,10 @@
 
 ![Persona 4 Golden theme preview](preview.png)
 
+> 📖 **[How to use the theme](docs/GUIDE.md)**: album colors, wallpapers, settings, with screenshots.
+>
+> 💬 Questions or feedback: **[mfayaadhh@gmail.com](mailto:mfayaadhh@gmail.com)** · ☕ Support the theme: **[sociabuzz.com/jimbit](https://sociabuzz.com/jimbit)**
+
 A **Persona 4 Golden** theme for Spotify, built with [Spicetify](https://spicetify.app). Yellow and black, the main view inside a CRT television, the player bar as a P4 dialog box with the album art as an Arcana card, a P4 calendar with time of day and weather, and Inaba wallpapers.
 
 ## Quick install
@@ -18,7 +22,7 @@ Spicetify must be installed first; see the full guides below.
 
 ## Features
 
-**Wallpapers.** The style is always P4 Golden; only the wallpaper changes. Click the calendar in the top bar to cycle through them.
+**Wallpapers.** Click the calendar in the top bar to cycle through the three P4 Golden wallpapers.
 
 | Wallpaper | File |
 | --- | --- |
@@ -44,7 +48,7 @@ Spicetify must be installed first; see the full guides below.
 - **Easter egg**: if the day's weather is *Rain* and it's between 00:00 and 00:59, the Midnight Channel static comes on.
 - All animation is off when the system asks for *reduced motion*.
 
-**Settings in Spotify.** Profile menu (your avatar) → **Persona 4**: pick a wallpaper, turn the **Background off**, or toggle the **Song transition** and the **TV frame**. Choices are saved.
+**Settings in Spotify.** In the profile menu (your avatar), open **Persona 4** to pick a wallpaper or toggle **Background off**, **Song transition**, **TV frame**, and **Album colors**. The theme uses golden accents by default, even if Spicetify skips the color scheme. Turn on **Album colors** to match the accent to the current track's artwork. Choices are saved. Open **What's new** to read the release notes again.
 
 ## Install via Marketplace (any OS)
 
@@ -165,6 +169,16 @@ install.ps1      # Windows installer
 manifest.json    # Spicetify Marketplace entry
 preview.png      # preview image
 ```
+
+## Releasing an update
+
+For every release, bump `THEME_VERSION` in `Persona4/theme.js` and add a `CHANGELOG` entry at the top with the same version, the release date (`YYYY-MM-DD`), and two to five plain-English bullets. Keep older entries in newest-first order. The theme shows up to three unread releases after an update.
+
+## Feedback & support
+
+Found a bug, have an idea, or need help setting it up? Email **[mfayaadhh@gmail.com](mailto:mfayaadhh@gmail.com)** or [open an issue](https://github.com/mfayaadh/spicetify-persona/issues). Screenshots help a lot.
+
+If you enjoy the theme and want to support its development: **[sociabuzz.com/jimbit](https://sociabuzz.com/jimbit)** ☕
 
 ## Credits
 

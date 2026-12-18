@@ -8,8 +8,11 @@
    ========================================================================== */
 
 :root {
-  --p4-yellow: var(--spice-button);
-  --p4-yellow-rgb: var(--spice-rgb-button);
+  --p4-yellow: var(--spice-button, #FFE100);
+  --p4-yellow-rgb: var(--spice-rgb-button, 255, 225, 0);
+  --p4-yellow-active: var(--spice-button-active, #FFF06A);
+  --p4-yellow-active-rgb: var(--spice-rgb-button-active, 255, 240, 106);
+  --p4-accent-transition: 0s;
   --p4-ink: #0b0a06;
   --p4-radius: 12px;
   --p4-border: 3px;
@@ -25,10 +28,16 @@
   --p4-stripes: repeating-linear-gradient(-45deg,
       rgba(255, 255, 255, 0.18) 0 10px, transparent 10px 20px);
 
+  --p4-tv-finish:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 10px, transparent 10px 20px),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.42), transparent 35%, rgba(0, 0, 0, 0.11));
+
   /* CRT scanlines */
   --p4-scanlines: repeating-linear-gradient(0deg,
       rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
 }
+
+:root.p4-animate-accent { --p4-accent-transition: 0.18s; }
 
 /* Performance note: no full-window overlay, no mix-blend-mode and no
    backdrop-filter. Each of those made Spotify (Chromium under XWayland)
@@ -49,7 +58,7 @@ body.p4-midnight-channel::before {
 body.p4-midnight-channel::before { opacity: 0.16; }
 
 body.p4-bg.p4-wall-midnight .Root__main-view {
-  background-image: radial-gradient(ellipse at 50% 120%, rgba(255, 225, 0, 0.08), transparent 60%);
+  background-image: radial-gradient(ellipse at 50% 120%, rgba(var(--p4-yellow-rgb), 0.08), transparent 60%);
 }
 
 
@@ -244,6 +253,18 @@ body.p4-bg .main-home-homeHeader {
   box-shadow: inset 0 0 0 2px var(--p4-yellow);
 }
 
+/* Selected filter chips in Spotify's legacy and current Encore styles. */
+[data-encore-id="chip"] > [class*="legacy-chip__inner--selected"],
+[data-encore-id="chip"]:not([class*="legacy-chip"]):is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--p4-yellow) var(--p4-stripes) !important;
+  color: var(--p4-ink) !important;
+  transition: background-color var(--p4-accent-transition) ease;
+}
+[data-encore-id="chip"]:hover > [class*="legacy-chip__inner--selected"],
+[data-encore-id="chip"]:not([class*="legacy-chip"]):is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]):hover {
+  background-color: var(--p4-yellow-active) !important;
+}
+
 /* ---------- Sidebar / library: P4 pause-menu list ---------- */
 .main-yourLibraryX-header {
   position: relative;
@@ -333,6 +354,7 @@ body.p4-bg .main-home-homeHeader {
   border: 3px solid var(--p4-yellow);
   border-radius: 18px !important;
   box-shadow: 0 0 0 3px var(--p4-ink), 6px 6px 0 3px var(--p4-ink) !important;
+  transition: border-color var(--p4-accent-transition) ease;
 }
 /* SMPTE strip along the bottom edge of the box */
 .main-nowPlayingBar-container::after {
@@ -377,6 +399,7 @@ body.p4-bg .main-home-homeHeader {
   text-overflow: ellipsis;
   pointer-events: none;
   transform-origin: left bottom;
+  transition: background-color var(--p4-accent-transition) ease;
 }
 #p4-nameplate.p4-pop { animation: p4-nameplate-pop 0.35s var(--p4-ease) both; }
 @keyframes p4-nameplate-pop {
@@ -439,7 +462,7 @@ body.p4-bg .main-home-homeHeader {
   transform: rotate(-4deg);
   transform-origin: 50% 100%;
   cursor: pointer;
-  transition: transform 0.2s var(--p4-ease);
+  transition: transform 0.2s var(--p4-ease), border-color var(--p4-accent-transition) ease, color var(--p4-accent-transition) ease;
   color: var(--p4-yellow);
   font-family: "Bebas Neue", var(--p4-font-head);
 }
@@ -472,7 +495,7 @@ body.p4-bg .main-home-homeHeader {
   inset: 0;
   border-radius: 7px;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 240, 106, 0.25) 50%, transparent 62%) no-repeat;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, rgba(var(--p4-yellow-active-rgb), 0.25) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%;
   background-position: 160% 0;
   opacity: 0;
@@ -485,7 +508,7 @@ body.p4-bg .main-home-homeHeader {
   from { background-position: 160% 0; }
   to   { background-position: -60% 0; }
 }
-#p4-portrait:hover .p4-arc-name { background: #fff06a; }
+#p4-portrait:hover .p4-arc-name { background: var(--p4-yellow-active); }
 #p4-portrait:hover .p4-arc-num { text-shadow: 0 0 8px rgba(var(--p4-yellow-rgb), 0.9); }
 #p4-portrait .p4-arc-num {
   font-size: 15px;
@@ -650,6 +673,7 @@ body.p4-bg .main-home-homeHeader {
   display: grid !important;
   place-items: center;
   padding: 0 !important;
+  transition: transform 0.15s var(--p4-ease), background-color var(--p4-accent-transition) ease, box-shadow 0.12s ease;
 }
 /* Spotify pads the inner layers unevenly: stretch them so the icon sits dead centre */
 .player-controls [data-testid="control-button-playpause"] > span,
@@ -673,7 +697,7 @@ body.p4-bg .main-home-homeHeader {
 }
 .player-controls [data-testid="control-button-playpause"]:hover {
   transform: translateY(-3px) scale(1.06);
-  background: #fff06a var(--p4-stripes) !important;
+  background: var(--p4-yellow-active) var(--p4-stripes) !important;
 }
 .player-controls [data-testid="control-button-playpause"]:active {
   transform: scale(0.94);
@@ -698,7 +722,7 @@ body.p4-bg .main-home-homeHeader {
   background-color: var(--p4-yellow) !important;
   color: var(--p4-ink) !important;
   box-shadow: 3px 3px 0 var(--p4-ink), 0 0 0 2px var(--p4-ink) inset;
-  transition: transform 0.12s var(--p4-ease);
+  transition: transform 0.12s var(--p4-ease), background-color var(--p4-accent-transition) ease;
 }
 .main-playButton-PlayButton button svg,
 [data-testid="play-button"] svg {
@@ -718,11 +742,53 @@ body.p4-bg .main-home-homeHeader {
 }
 .x-progressBar-fillColor {
   background: var(--p4-yellow) var(--p4-stripes) !important;
+  transition: background-color var(--p4-accent-transition) ease;
 }
 .progress-bar__slider {
   background-color: var(--p4-yellow) !important;
   box-shadow: 0 0 0 2px var(--p4-ink);
 }
+
+/* ---------- What's new: P4 dialog box ---------- */
+#p4-whats-new {
+  box-sizing: border-box;
+  width: min(540px, calc(100% - 36px));
+  max-height: calc(100% - 36px);
+  overflow: auto;
+  padding: 0;
+  color: var(--spice-text, #FFF8DC);
+  background: var(--spice-main, #14120C);
+  border: var(--p4-border) solid var(--p4-yellow);
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px var(--p4-ink), 6px 6px 0 3px var(--p4-ink);
+  font: 500 15px/1.5 var(--p4-font-head);
+  -webkit-app-region: no-drag;
+}
+#p4-whats-new::backdrop { background: rgba(0, 0, 0, 0.64); }
+#p4-whats-new header {
+  padding: 14px 22px;
+  background: var(--p4-yellow) var(--p4-stripes);
+  color: var(--p4-ink);
+}
+#p4-whats-new header p { margin: 0; font-weight: 800; }
+#p4-whats-new h2 { margin: 0; font: 800 22px/1.25 var(--p4-font-head); }
+#p4-whats-new .p4-releases { padding: 16px 22px 0; }
+#p4-whats-new h3 { margin: 0 0 4px; font: 800 15px/1.5 var(--p4-font-head); }
+#p4-whats-new ul { margin: 0 0 14px; padding-left: 22px; list-style: disc; }
+#p4-whats-new button {
+  display: block;
+  margin: 6px 22px 20px auto;
+  padding: 6px 18px;
+  border: 2px solid var(--p4-ink);
+  border-radius: var(--p4-radius);
+  background: var(--p4-yellow) var(--p4-stripes);
+  color: var(--p4-ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+#p4-whats-new button:hover { background-color: var(--p4-yellow-active); }
+#p4-whats-new button:focus-visible { outline: 2px solid var(--p4-yellow); outline-offset: 3px; }
 
 /* ---------- Context menus & tooltips: dialog boxes ---------- */
 .main-contextMenu-menu,
@@ -797,6 +863,7 @@ body.p4-bg .main-home-homeHeader {
   height: 36px;
   box-sizing: border-box;
   flex-shrink: 0;
+  transition: background-color var(--p4-accent-transition) ease;
 }
 #p4-calendar.p4-floating {
   position: fixed;
@@ -818,9 +885,8 @@ body.p4-bg .main-home-homeHeader {
 html body.p4-tv .Root__main-view {
   padding: 32px 20px 54px;
   border-radius: 30px !important;
-  background:
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 10px, transparent 10px 20px),
-    linear-gradient(165deg, #fff06a 0%, var(--p4-yellow) 35%, #e3c400 100%) !important;
+  background: var(--p4-tv-finish) var(--p4-yellow) !important;
+  transition: background-color var(--p4-accent-transition) ease;
   box-shadow:
     inset 0 0 0 3px var(--p4-ink),
     inset 0 4px 0 6px rgba(255, 255, 255, 0.25),
@@ -1182,9 +1248,8 @@ html body.p4-tv .p4-npv-tv {
   padding: 32px 20px 54px;
   border-radius: 30px !important;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 10px, transparent 10px 20px),
-    linear-gradient(165deg, #fff06a 0%, var(--p4-yellow) 35%, #e3c400 100%) !important;
+  background: var(--p4-tv-finish) var(--p4-yellow) !important;
+  transition: background-color var(--p4-accent-transition) ease;
   box-shadow:
     inset 0 0 0 3px var(--p4-ink),
     inset 0 4px 0 6px rgba(255, 255, 255, 0.25),

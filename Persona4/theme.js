@@ -5,21 +5,216 @@
 // - Plays a "TV switch-on" flicker when you change pages
 // - Easter egg: rainy night at 00:00–00:59 turns on the Midnight Channel static
 
-(function persona4() {
+(function persona4(paletteApplied = false) {
+  if (window.__persona4Loaded) return; // never initialise twice
+
+  // Keep this in sync with color.ini [golden]. Apply before waiting for Spotify's UI.
+  const GOLDEN = {
+    text: "FFF8DC",
+    subtext: "D9C88A",
+    main: "14120C",
+    "main-elevated": "1F1B10",
+    highlight: "2B2513",
+    "highlight-elevated": "3A3218",
+    sidebar: "0E0C07",
+    player: "0E0C07",
+    card: "1C1A12",
+    shadow: "000000",
+    "selected-row": "FFE100",
+    button: "FFE100",
+    "button-active": "FFF06A",
+    "button-disabled": "5A5230",
+    "tab-active": "2B2513",
+    notification: "FFE100",
+    "notification-error": "E0303A",
+    misc: "7A6A2E",
+  };
+  const root = document.documentElement;
+  if (root && !paletteApplied) {
+    for (const [role, hex] of Object.entries(GOLDEN)) setSpiceColor(role, hexToRgb(hex));
+    paletteApplied = true;
+  }
+
   const ready =
     window.Spicetify &&
     Spicetify.Platform &&
     Spicetify.Platform.History &&
+    Spicetify.Player?.addEventListener &&
     document.querySelector(".Root__main-view");
   if (!ready) {
-    setTimeout(persona4, 300);
+    setTimeout(() => persona4(paletteApplied), 300);
     return;
   }
-  if (window.__persona4Loaded) return; // never initialise twice
   window.__persona4Loaded = true;
 
-  // Colours come from color.ini [golden]; the style is always P4 Golden.
   document.body.classList.add("p4-scheme-golden", "p4-style-golden");
+
+  // ---------- Album colors ----------
+  const ALBUM_COLORS_KEY = "persona4:album-colors";
+  const ACCENT_ROLES = ["button", "button-active", "selected-row", "notification"];
+  const albumAccents = new Map();
+  let albumColorsOn = false;
+  let accentRequest = 0;
+  let requestedAccentUri = null;
+  try { albumColorsOn = localStorage.getItem(ALBUM_COLORS_KEY) === "on"; } catch (_) {}
+
+  function hexToRgb(hex) {
+    return hex.match(/../g).map((channel) => parseInt(channel, 16));
+  }
+
+  function setSpiceColor(role, rgb) {
+    const hex = rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("");
+    root.style.setProperty(`--spice-${role}`, `#${hex}`, "important");
+    root.style.setProperty(`--spice-rgb-${role}`, rgb.join(", "), "important");
+  }
+
+  function luminance(rgb) {
+    const [r, g, b] = rgb.map((value) => {
+      const s = value / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  const minAccentLuminance = 4.5 * (luminance(hexToRgb(GOLDEN.main)) + 0.05) - 0.05;
+
+  function readableAccent(hex) {
+    if (typeof hex !== "string" || !/^#?[\da-f]{6}$/i.test(hex)) return null;
+    const rgb = hexToRgb(hex.replace(/^#/, ""));
+    const min = Math.min(...rgb);
+    const max = Math.max(...rgb);
+    const chroma = (max - min) / 255;
+    if (chroma < 0.04) return null;
+    let lightness = (min + max) / (2 * 255);
+    const saturation = chroma / (1 - Math.abs(2 * lightness - 1));
+    if (saturation < 0.18) return null;
+
+    // Raise HSL lightness, keeping hue and saturation fixed. Check the rounded RGB output.
+    let accent = rgb;
+    while (luminance(accent) < minAccentLuminance) {
+      lightness = Math.min(1, lightness + 0.01);
+      const lighterChroma = saturation * (1 - Math.abs(2 * lightness - 1));
+      accent = rgb.map((channel) => Math.round(255 *
+        (lightness + lighterChroma * ((channel - min) / (max - min) - 0.5))));
+    }
+    return accent;
+  }
+
+  async function extractAlbumAccent(uri) {
+    try {
+      if (typeof Spicetify.colorExtractor === "function") {
+        const colors = await Spicetify.colorExtractor(uri);
+        for (const name of ["VIBRANT", "LIGHT_VIBRANT", "PROMINENT"]) {
+          const accent = readableAccent(colors?.[name]);
+          if (accent) return accent;
+        }
+      }
+    } catch (_) {}
+
+    // Some Spotify builds only expose the album color through the track entity.
+    try {
+      const graphql = Spicetify.GraphQL;
+      const definition = graphql?.Definitions?.fetchExtractedColorForTrackEntity;
+      if (!definition || typeof graphql.Request !== "function") return null;
+      const response = await graphql.Request(definition, { uri });
+      const coverArt = response?.data?.trackUnion?.albumOfTrack?.coverArt;
+      return readableAccent(coverArt?.extractedColors?.colorDark?.hex);
+    } catch (_) { return null; }
+  }
+
+  async function updateAlbumAccent(track, animate = true) {
+    const request = ++accentRequest;
+    const uri = track?.uri || null;
+    requestedAccentUri = uri;
+    let accent = null;
+    if (albumColorsOn && uri) {
+      const cacheKey = track.albumUri || uri;
+      accent = albumAccents.get(cacheKey) || await extractAlbumAccent(uri);
+      if (request !== accentRequest || uri !== trackInfo()?.uri) return;
+      if (accent) albumAccents.set(cacheKey, accent);
+    }
+    root.classList.toggle("p4-animate-accent", albumColorsOn && animate);
+    const active = accent && accent.map((channel) => Math.round(channel + (255 - channel) * 0.16));
+    for (const role of ACCENT_ROLES) {
+      setSpiceColor(role, (role === "button-active" ? active : accent) || hexToRgb(GOLDEN[role]));
+    }
+  }
+
+  if (albumColorsOn) updateAlbumAccent(trackInfo(), false);
+
+  // ---------- What's new ----------
+  const THEME_VERSION = "1.4.0";
+  const SEEN_VERSION_KEY = "persona4:seen-version";
+  const CHANGELOG = [
+    {
+      version: "1.4.0",
+      date: "2026-12-18",
+      changes: [
+        "The theme stays golden even when Spicetify hasn't loaded its color scheme.",
+        "Turn on Album colors in the Persona 4 menu to match the accent to the current track's artwork.",
+        "See what's changed when the theme updates, or reopen the notes from the Persona 4 menu.",
+      ],
+    },
+  ];
+
+  function isNewerVersion(version, seen) {
+    const previous = seen.split(".").map(Number);
+    const parts = version.split(".").map(Number);
+    const firstDifference = parts.findIndex((part, i) => part !== previous[i]);
+    return firstDifference >= 0 && parts[firstDifference] > previous[firstDifference];
+  }
+
+  function showChangelog(releases = CHANGELOG.slice(0, 3), markSeen = false) {
+    if (!releases.length || document.getElementById("p4-whats-new")) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "p4-whats-new";
+    dialog.setAttribute("aria-labelledby", "p4-whats-new-title");
+    dialog.innerHTML =
+      '<header><p>What\'s new</p><h2 id="p4-whats-new-title"></h2></header>' +
+      '<div class="p4-releases"></div><button type="button" autofocus>Got it</button>';
+    dialog.querySelector("h2").textContent = `Persona 4 Golden — v${THEME_VERSION}`;
+    const content = dialog.querySelector(".p4-releases");
+    for (const { version, date, changes } of releases) {
+      const heading = document.createElement("h3");
+      heading.textContent = `v${version} · ${date}`;
+      const list = document.createElement("ul");
+      for (const change of changes) {
+        const bullet = document.createElement("li");
+        bullet.textContent = change;
+        list.appendChild(bullet);
+      }
+      content.append(heading, list);
+    }
+    function dismiss() {
+      dialog.close();
+      dialog.remove();
+      if (markSeen) {
+        try { localStorage.setItem(SEEN_VERSION_KEY, THEME_VERSION); } catch (_) {}
+      }
+    }
+    dialog.querySelector("button").addEventListener("click", dismiss);
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" && e.key !== "Enter") return;
+      e.preventDefault();
+      e.stopPropagation();
+      dismiss();
+    });
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      dismiss();
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
+
+  let seenVersion = null;
+  try { seenVersion = localStorage.getItem(SEEN_VERSION_KEY); } catch (_) {}
+  if (seenVersion !== THEME_VERSION) {
+    const releases = /^\d+\.\d+\.\d+$/.test(seenVersion)
+      ? CHANGELOG.filter(({ version }) => isNewerVersion(version, seenVersion)).slice(0, 3)
+      : CHANGELOG.slice(0, 1);
+    showChangelog(releases, true);
+  }
 
   // ---------- Wallpaper source ----------
   // A CLI install copies assets/ next to user.css. A Marketplace install
@@ -193,6 +388,13 @@
       menuItems.__tv.setState(tvOn);
       notify(`TV frame ${tvOn ? "ON" : "OFF"}`);
     });
+    menuItems.__album = new Spicetify.Menu.Item("Album colors", albumColorsOn, () => {
+      albumColorsOn = !albumColorsOn;
+      try { localStorage.setItem(ALBUM_COLORS_KEY, albumColorsOn ? "on" : "off"); } catch (_) {}
+      menuItems.__album.setState(albumColorsOn);
+      updateAlbumAccent(trackInfo());
+    });
+    menuItems.__notes = new Spicetify.Menu.Item("What's new", false, () => showChangelog());
     const items = CALENDAR_WALLPAPERS.map(({ key }) => menuItems[key]);
     if (Spicetify.ContextMenuV2) {
       const areas = Object.entries(INABA_WALLPAPERS).map(([area, wallpapers]) =>
@@ -205,7 +407,8 @@
         new Spicetify.Menu.SubMenu(`Inaba (${edition})`, scenes).register();
       }
     }
-    new Spicetify.Menu.SubMenu("Persona 4", [...items, menuItems.__off, menuItems.__tr, menuItems.__tv]).register();
+    items.push(menuItems.__off, menuItems.__tr, menuItems.__tv, menuItems.__album, menuItems.__notes);
+    new Spicetify.Menu.SubMenu("Persona 4", items).register();
     refreshMenu();
   }
 
@@ -292,7 +495,7 @@
       const m = item.metadata || {};
       let img = m.image_xlarge_url || m.image_large_url || m.image_url || "";
       if (img.startsWith("spotify:image:")) img = "https://i.scdn.co/image/" + img.slice(14);
-      return { uri: item.uri, title: m.title || item.name || "", artist: m.artist_name || "", img };
+      return { uri: item.uri, albumUri: m.album_uri, title: m.title || item.name || "", artist: m.artist_name || "", img };
     } catch (_) {
       return null;
     }
@@ -382,9 +585,11 @@
 
   const startedAt = Date.now();
   Spicetify.Player.addEventListener("songchange", () => {
+    accentRequest++; // discard any extraction from before the song change
     // metadata can lag a moment behind the event
     setTimeout(() => {
       const t = trackInfo();
+      if (albumColorsOn) updateAlbumAccent(t);
       if (!t || t.uri === lastUri) return;
       lastUri = t.uri;
       updateDialog(true);
@@ -399,6 +604,8 @@
   setInterval(() => {
     mountDialog();
     const t = trackInfo();
+    const uri = t?.uri || null;
+    if (albumColorsOn && uri !== requestedAccentUri) updateAlbumAccent(t);
     if (t && (!nameplate.textContent || nameplate.textContent === "???" || t.uri !== lastUri)) {
       lastUri = t.uri;
       updateDialog(false);
