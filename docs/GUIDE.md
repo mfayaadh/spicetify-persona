@@ -46,8 +46,9 @@ A ✓ means the option is on. Your choices are saved and stay after you restart 
 ![The whole theme with album colors](guide/overview-album.jpg)
 
 Good to know:
+- The accent uses the colour that dominates the cover.
 - The colour is brightened when needed so dark text on buttons stays readable.
-- Covers that are mostly grey, black or white keep the golden colour.
+- Covers without a clear colour, such as greyscale covers, keep the golden colour.
 - Only the song in the player counts. Opening an album page without playing it doesn't change the colour.
 
 ---

@@ -100,7 +100,96 @@
     return accent;
   }
 
-  async function extractAlbumAccent(uri) {
+  function dominantCoverColor(pixels) {
+    const bins = 36;
+    const histogram = new Float64Array(bins);
+    const samples = [];
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i];
+      const g = pixels[i + 1];
+      const b = pixels[i + 2];
+      const alpha = pixels[i + 3];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const chroma = max - min;
+      if (!alpha || max < 48 || max + min > 440 || chroma < 32) continue;
+
+      let hue;
+      if (max === r) hue = (g - b) / chroma;
+      else if (max === g) hue = 2 + (b - r) / chroma;
+      else hue = 4 + (r - g) / chroma;
+      const bin = (Math.round(hue * bins / 6) + bins) % bins;
+      const weight = (chroma / 255) ** 2 * alpha / 255;
+      histogram[bin] += weight;
+      samples.push({ i, bin, chroma, weight });
+    }
+
+    // Smooth across 20° on either side, wrapping at 360°.
+    let winner = 0;
+    let bestScore = 0;
+    for (let bin = 0; bin < bins; bin++) {
+      let score = 0;
+      for (let offset = -2; offset <= 2; offset++) {
+        score += histogram[(bin + offset + bins) % bins] * (1 - Math.abs(offset) / 3);
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        winner = bin;
+      }
+    }
+    // Ignore peaks weaker than 1% of the cover at full chroma.
+    if (bestScore <= pixels.length / 4 * 0.01) return null;
+
+    const winningSamples = samples.filter(({ bin }) => {
+      const distance = Math.abs(bin - winner);
+      return Math.min(distance, bins - distance) <= 2;
+    });
+    // Average the vivid shades in the winning hue range.
+    const minChroma = winningSamples.reduce((max, sample) => Math.max(max, sample.chroma), 0) * 0.7;
+    const rgb = [0, 0, 0];
+    let total = 0;
+    for (const { i, chroma, weight } of winningSamples) {
+      if (chroma < minChroma) continue;
+      for (let channel = 0; channel < 3; channel++) rgb[channel] += pixels[i + channel] * weight;
+      total += weight;
+    }
+    return rgb.map((sum) => Math.round(sum / total).toString(16).padStart(2, "0")).join("");
+  }
+
+  async function readCoverPixels(url) {
+    if (!url) return null;
+    try {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      const loaded = await new Promise((resolve) => {
+        const finish = (loaded) => {
+          clearTimeout(timeout);
+          image.onload = image.onerror = null;
+          resolve(loaded);
+        };
+        const timeout = setTimeout(() => finish(false), 3000);
+        image.onload = () => finish(true);
+        image.onerror = () => finish(false);
+        image.src = url;
+      });
+      if (!loaded) return null;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      const context = canvas.getContext("2d");
+      if (!context) return null;
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return context.getImageData(0, 0, canvas.width, canvas.height).data;
+    } catch (_) { return null; }
+  }
+
+  async function extractAlbumAccent(track) {
+    const pixels = await readCoverPixels(track.img);
+    if (pixels) return { accent: readableAccent(dominantCoverColor(pixels)), fromCover: true };
+    return { accent: await extractPresetAccent(track.uri), fromCover: false };
+  }
+
+  async function extractPresetAccent(uri) {
     try {
       if (typeof Spicetify.colorExtractor === "function") {
         const colors = await Spicetify.colorExtractor(uri);
@@ -129,9 +218,10 @@
     let accent = null;
     if (albumColorsOn && uri) {
       const cacheKey = track.albumUri || uri;
-      accent = albumAccents.get(cacheKey) || await extractAlbumAccent(uri);
+      const result = albumAccents.get(cacheKey) || await extractAlbumAccent(track);
       if (request !== accentRequest || uri !== trackInfo()?.uri) return;
-      if (accent) albumAccents.set(cacheKey, accent);
+      if (result.fromCover) albumAccents.set(cacheKey, result);
+      accent = result.accent;
     }
     root.classList.toggle("p4-animate-accent", albumColorsOn && animate);
     const active = accent && accent.map((channel) => Math.round(channel + (255 - channel) * 0.16));
@@ -143,9 +233,14 @@
   if (albumColorsOn) updateAlbumAccent(trackInfo(), false);
 
   // ---------- What's new ----------
-  const THEME_VERSION = "1.4.0";
+  const THEME_VERSION = "1.4.1";
   const SEEN_VERSION_KEY = "persona4:seen-version";
   const CHANGELOG = [
+    {
+      version: "1.4.1",
+      date: "2026-12-18",
+      changes: ["Album colors now match the dominant colour in the cover art."],
+    },
     {
       version: "1.4.0",
       date: "2026-12-18",

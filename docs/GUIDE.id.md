@@ -46,8 +46,9 @@ Tanda ✓ berarti pilihan itu aktif. Semua pilihan tersimpan dan tetap ada setel
 ![Seluruh tema dengan album colors](guide/overview-album.jpg)
 
 Perlu diketahui:
+- Aksen memakai warna yang mendominasi cover.
 - Warnanya otomatis dicerahkan kalau perlu, supaya teks gelap di tombol tetap terbaca.
-- Cover yang dominan abu-abu, hitam, atau putih tetap memakai warna Golden.
+- Cover tanpa warna yang menonjol, seperti cover hitam putih, tetap memakai warna Golden.
 - Yang dihitung hanya lagu di player. Membuka halaman album tanpa memutarnya tidak mengubah warna.
 
 ---
