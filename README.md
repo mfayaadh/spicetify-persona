@@ -126,6 +126,14 @@ Do not add `--ozone-platform=wayland`: with it, the Spotify page hangs blank.
 - **Your own wallpapers:** replace the files in `Persona4/assets/` (keep the names) and run the installer again.
 - **Live editing:** `spicetify watch -s` reloads Spotify whenever `user.css` or `color.ini` in your Spicetify `Themes/Persona4` folder changes.
 
+## Updating the theme
+
+- **Marketplace:** updates itself. Fully close Spotify (also from the system tray) and open it again.
+- **Windows installer:** run the install command again.
+- **From a clone:** run `git pull`, then the installer again.
+
+The installer replaces the whole `Themes/Persona4` folder, so back up any wallpapers you changed there. To check your version, open **What's new** in the **Persona 4** menu.
+
 ## After a Spotify update
 
 Spotify updates remove the Spicetify patch. Run:

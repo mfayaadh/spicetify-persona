@@ -180,6 +180,14 @@ Spotify dari AUR bisa jatuh ke *software rendering* (tanpa GPU) di bawah XWaylan
 
 Jangan tambahkan `--ozone-platform=wayland`: dengan flag itu halaman Spotify hang kosong.
 
+## Memperbarui tema
+
+- **Marketplace:** otomatis. Tutup Spotify sepenuhnya (termasuk dari system tray), lalu buka lagi.
+- **Installer Windows:** jalankan lagi perintah instalasinya.
+- **Dari hasil clone:** jalankan `git pull`, lalu jalankan installer lagi.
+
+Installer mengganti seluruh folder `Themes/Persona4`, jadi cadangkan dulu wallpaper yang Anda ubah di sana. Untuk melihat versi yang terpasang, buka **What's new** di menu **Persona 4**.
+
 ## Setelah Spotify update
 
 Update Spotify menimpa patch Spicetify. Jalankan:
