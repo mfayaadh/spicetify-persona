@@ -588,6 +588,9 @@ body.p4-bg .main-home-homeHeader {
   margin: auto;
   width: 18px;
   height: 18px;
+  /* Spotify turns ::before into a shifted round dot while a toggle is on */
+  transform: none;
+  border-radius: 0;
   background-color: var(--p4-yellow);
   -webkit-mask: var(--p4-ico) center / contain no-repeat;
   mask: var(--p4-ico) center / contain no-repeat;

@@ -46,9 +46,9 @@ Tanda ✓ berarti pilihan itu aktif. Semua pilihan tersimpan dan tetap ada setel
 ![Seluruh tema dengan album colors](guide/overview-album.jpg)
 
 Perlu diketahui:
-- Aksen memakai warna yang mendominasi cover.
+- Aksen memakai warna yang mendominasi cover, walaupun warnanya sedikit atau kusam.
 - Warnanya otomatis dicerahkan kalau perlu, supaya teks gelap di tombol tetap terbaca.
-- Cover tanpa warna yang menonjol, seperti cover hitam putih, tetap memakai warna Golden.
+- Cover hitam, putih, atau abu-abu menghasilkan aksen abu-abu: makin terang cover-nya, makin mendekati putih.
 - Yang dihitung hanya lagu di player. Membuka halaman album tanpa memutarnya tidak mengubah warna.
 
 ---
@@ -92,7 +92,7 @@ Instalasi lewat Marketplace update otomatis: cukup tutup Spotify sepenuhnya lalu
 
 **Tema berwarna hijau, bukan kuning.** Tutup Spotify sepenuhnya (termasuk dari system tray) lalu buka lagi supaya versi terbaru termuat. Mulai versi 1.4.0, warna Golden tetap dipakai walaupun skema warna Spicetify tidak termuat.
 
-**Album colors tidak mengubah apa pun.** Pastikan ada tanda ✓ di sebelahnya dan ada lagu di player. Beberapa cover terlalu abu-abu sehingga sengaja tetap Golden; coba dengan album yang berwarna-warni.
+**Album colors tidak mengubah apa pun.** Pastikan ada tanda ✓ di sebelahnya dan ada lagu di player. Cover hitam putih membuat aksen menjadi abu-abu atau putih, dan cover kuning bisa terlihat mirip Golden; coba dengan album merah atau biru.
 
 **Semuanya hilang setelah Spotify update.** Update Spotify menghapus Spicetify. Jalankan lagi `spicetify backup apply` (lihat README).
 

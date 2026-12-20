@@ -137,8 +137,8 @@
         winner = bin;
       }
     }
-    // Ignore peaks weaker than 1% of the cover at full chroma.
-    if (bestScore <= pixels.length / 4 * 0.01) return null;
+    // Small or muted colours still count; below this it's only JPEG noise on a greyscale cover.
+    if (bestScore <= pixels.length / 4 * 0.0015) return null;
 
     const winningSamples = samples.filter(({ bin }) => {
       const distance = Math.abs(bin - winner);
@@ -154,6 +154,14 @@
       total += weight;
     }
     return rgb.map((sum) => Math.round(sum / total).toString(16).padStart(2, "0")).join("");
+  }
+
+  // Black, white and grey covers: light grey for dark art, up to near-white for white art.
+  function neutralAccent(pixels) {
+    let total = 0;
+    for (let i = 0; i < pixels.length; i += 4) total += pixels[i] + pixels[i + 1] + pixels[i + 2];
+    const grey = Math.round(156 + 84 * total / (pixels.length / 4 * 765));
+    return [grey, grey, grey];
   }
 
   async function readCoverPixels(url) {
@@ -185,7 +193,9 @@
 
   async function extractAlbumAccent(track) {
     const pixels = await readCoverPixels(track.img);
-    if (pixels) return { accent: readableAccent(dominantCoverColor(pixels)), fromCover: true };
+    if (pixels) {
+      return { accent: readableAccent(dominantCoverColor(pixels)) || neutralAccent(pixels), fromCover: true };
+    }
     return { accent: await extractPresetAccent(track.uri), fromCover: false };
   }
 
@@ -233,9 +243,18 @@
   if (albumColorsOn) updateAlbumAccent(trackInfo(), false);
 
   // ---------- What's new ----------
-  const THEME_VERSION = "1.4.1";
+  const THEME_VERSION = "1.4.2";
   const SEEN_VERSION_KEY = "persona4:seen-version";
   const CHANGELOG = [
+    {
+      version: "1.4.2",
+      date: "2026-12-20",
+      changes: [
+        "Album colors now turn grey or white for black, white and grey covers instead of staying golden.",
+        "Covers with small or muted colours, such as a thin green line on black, now use that colour.",
+        "The repeat icon stays centred when repeat is on.",
+      ],
+    },
     {
       version: "1.4.1",
       date: "2026-12-18",

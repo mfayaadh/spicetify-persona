@@ -46,9 +46,9 @@ A ✓ means the option is on. Your choices are saved and stay after you restart 
 ![The whole theme with album colors](guide/overview-album.jpg)
 
 Good to know:
-- The accent uses the colour that dominates the cover.
+- The accent uses the colour that dominates the cover, even if it's small or muted.
 - The colour is brightened when needed so dark text on buttons stays readable.
-- Covers without a clear colour, such as greyscale covers, keep the golden colour.
+- Black, white and grey covers give a grey accent: the lighter the cover, the closer to white.
 - Only the song in the player counts. Opening an album page without playing it doesn't change the colour.
 
 ---
@@ -92,7 +92,7 @@ Marketplace installs update by themselves: just close Spotify completely and ope
 
 **The theme is green instead of yellow.** Fully close Spotify (also from the system tray) and open it again so the latest version loads. Updates from 1.4.0 onwards keep the golden colours even when Spicetify's colour scheme doesn't load.
 
-**Album colors doesn't change anything.** Make sure there's a ✓ next to it and that a song is loaded in the player. Some covers are too grey and keep golden on purpose; try a colourful album to check.
+**Album colors doesn't change anything.** Make sure there's a ✓ next to it and that a song is loaded in the player. Black-and-white covers turn the accent grey or white, and a yellow cover can look close to golden; try a red or blue album to check.
 
 **Everything is gone after a Spotify update.** Spotify updates remove Spicetify. Run `spicetify backup apply` again (see the README).
 
